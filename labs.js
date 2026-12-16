@@ -2,7 +2,8 @@
 const tabs = [...document.querySelectorAll('[role="tab"]')];
 const panels = tabs.map((tab) => document.getElementById(tab.getAttribute('aria-controls')));
 const initial = new URL(location.href);
-const start = initial.pathname.includes('/reserving') || initial.searchParams.get('lab') === 'reserving' ? 1 : 0;
+const start = initial.pathname.includes('/reserving') || initial.searchParams.get('lab') === 'reserving'
+  || initial.hash === '#reserving-lab' ? 1 : 0;
 const routes = ['/', '/reserving/'];
 const titles = [
   'Robert Jurgens, FCAS | Captive Insurance, Pricing & Reserving',

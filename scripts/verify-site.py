@@ -435,7 +435,7 @@ def run_browser_checks(failures: list[str]) -> None:
             if (page.input_value("#attach-input") != "250" or page.input_value("#top-input") != "1000"
                     or not page.locator('[data-severity-model="lognormal"][aria-pressed=true]').count()):
                 failures.append("High layer command did not restore the lognormal scenario")
-            for path in ("/reserving/", "/?lab=reserving"):
+            for path in ("/reserving/", "/?lab=reserving", "/#reserving-lab"):
                 page.goto(base_url + path, wait_until="domcontentloaded")
                 page.wait_for_selector("#reserving-lab[data-ready]", timeout=8000)
                 if not page.is_visible("#reserving-title") or page.is_visible("#slide-ilf"):
