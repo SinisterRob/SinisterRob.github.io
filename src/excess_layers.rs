@@ -56,23 +56,73 @@ pub extern "C" fn expected_layer(tail: u32, attach: f64, limit: f64, layer: u32)
     }
 }
 
+// The browser reads these diagnostics immediately after a simulation on the
+// same thread. Use the bounded payments, including the zero payments.
+#[derive(Clone, Copy, Default)]
+struct Sample {
+    hits: u32,
+    sum: f64,
+    squares: f64,
+}
+
+thread_local! {
+    static LAST_SAMPLE: std::cell::Cell<Sample> = const {
+        std::cell::Cell::new(Sample { hits: 0, sum: 0.0, squares: 0.0 })
+    };
+}
+
+impl Sample {
+    fn add(&mut self, payment: f64) {
+        self.hits += u32::from(payment > 0.0);
+        self.sum += payment;
+        self.squares += payment * payment;
+    }
+
+    fn finish(self) -> f64 {
+        LAST_SAMPLE.set(self);
+        self.sum / SAMPLE_SIZE as f64
+    }
+}
+
+#[unsafe(no_mangle)]
+pub extern "C" fn simulation_hits() -> u32 {
+    LAST_SAMPLE.get().hits
+}
+
+#[unsafe(no_mangle)]
+pub extern "C" fn simulation_se() -> f64 {
+    let s = LAST_SAMPLE.get();
+    let n = SAMPLE_SIZE as f64;
+    ((s.squares - s.sum * s.sum / n).max(0.0) / (n * (n - 1.0))).sqrt()
+}
+
+#[test]
+fn simulation_diagnostics_follow_the_last_call() {
+    let mean = simulated_layer(0, 975_000., 1_000_000., 1);
+    assert_eq!(simulation_hits(), 1);
+    assert!((simulation_se() - mean).abs() < 1e-10);
+    spliced_simulated_layer(1, 1, 100_000., 350_000., 1);
+    assert!(simulation_hits() > 20_000);
+    assert!(simulation_se() > 0.);
+}
+
 #[unsafe(no_mangle)]
 pub extern "C" fn simulated_layer(tail: u32, attach: f64, limit: f64, layer: u32) -> f64 {
     let sigma = log_sd(tail);
     let log_mean = GROUND_UP_MEAN.ln() - sigma * sigma / 2.0;
-    let mut total = 0.0;
+    let mut sample = Sample::default();
     let upper_cap = limit.max(attach);
     for &z in standard_normals().iter() {
         let severity = (log_mean + sigma * z).exp();
         let lower = severity.min(attach);
         // Reuse the same fixed-seed severity draws across layers, attachments, tails, and limits.
-        total += if layer == 0 {
+        sample.add(if layer == 0 {
             lower
         } else {
             severity.min(upper_cap) - lower
-        };
+        });
     }
-    total / (SAMPLE_SIZE as f64)
+    sample.finish()
 }
 
 #[unsafe(no_mangle)]
@@ -305,7 +355,7 @@ pub extern "C" fn spliced_simulated_layer(
     let z0 = p.splice / p.scale;
     let upper_cap = limit.max(attach);
     let mut state = SEED;
-    let mut total = 0.0;
+    let mut sample = Sample::default();
     for _ in 0..SAMPLE_SIZE {
         let u = uniform(&mut state);
         let severity = if u < p.w {
@@ -320,13 +370,13 @@ pub extern "C" fn spliced_simulated_layer(
             p.splice * tail_u.powf(-1.0 / p.tail_alpha)
         };
         let lower = severity.min(attach);
-        total += if layer == 0 {
+        sample.add(if layer == 0 {
             lower
         } else {
             severity.min(upper_cap) - lower
-        };
+        });
     }
-    total / (SAMPLE_SIZE as f64)
+    sample.finish()
 }
 
 #[unsafe(no_mangle)]
