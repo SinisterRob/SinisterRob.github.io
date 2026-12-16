@@ -83,7 +83,7 @@
 
   <link rel="stylesheet" href="/style.css?v=20261215">
   <script defer src="https://cloud.umami.is/script.js" data-website-id="243f7a71-e9b3-4152-a72c-cc99fc4e9788" data-domains="sinisterrob.github.io" data-exclude-hash="true" data-performance="true" data-errors="true" data-environment="production" data-before-send="umamiBeforeSend"></script>
-  <script type="module" src="/excess-layers.js?v=20261215b"></script>
+  <script type="module" src="/excess-layers.js?v=20261216"></script>
   <script type="module" src="/reserving-lab.js?v=20261215b"></script>
 
   <script type="application/ld+json">
@@ -499,7 +499,7 @@
                   <text class="chart-text is-active" x="194.5" y="14" text-anchor="middle">$350k · 1.48×</text>
                 </svg>
                 <div class="curve-key" id="curve-key"></div>
-                <p id="plot-note" class="plot-note"></p>
+                <p id="plot-note" class="plot-note" hidden></p>
               </div>
 
               <div class="ledger-panel">
@@ -544,7 +544,6 @@
               </div>
             </div>
 
-            <p class="interpretation" id="layer-compare"></p>
             <p class="print-scenario"></p>
             <p class="sr-only" id="results-summary" role="status" aria-live="polite"></p>
           </div>
@@ -552,37 +551,39 @@
           <div class="lab-footer">
             <details class="method-drawer" id="method-drawer">
               <summary id="method-toggle">Model assumptions &amp; formulas</summary>
+              <p class="method-note"><var>X</var> is claim size. L(<var>x</var>) = E[min(<var>X</var>, <var>x</var>)] is expected loss capped at <var>x</var>.</p>
               <div class="method-grid">
                 <div class="method-col">
-                  <h3 id="severity-title">Lognormal loss</h3>
+                  <h3 id="severity-title">Lognormal severity</h3>
                   <p class="method-note" id="splice-note" hidden></p>
                   <div id="lognormal-math">
-                  <div class="method-formulas">
-                    <p class="method-formula">L(<var>x</var>) = E[<var>X</var>]Φ(<var>z</var> &minus; σ) + <var>x</var>Φ(&minus;<var>z</var>)</p>
-                    <p class="method-formula is-sub"><var>z</var> = (ln <var>x</var> &minus; μ) / σ, &nbsp; μ = ln(100k) &minus; σ²/2</p>
+                    <div class="method-formulas">
+                      <p class="method-formula">L(<var>x</var>) = E[<var>X</var>]Φ(<var>z</var> &minus; σ) + <var>x</var>Φ(&minus;<var>z</var>)</p>
+                      <p class="method-formula is-sub"><var>z</var> = (ln <var>x</var> &minus; μ) / σ, &nbsp; μ = ln(100,000) &minus; σ²/2</p>
+                    </div>
+                    <p class="method-note">Φ is the standard normal CDF.</p>
                   </div>
-                  <p class="method-note">Fixed $100k ground-up mean across tails; normal CDF via Abramowitz &amp; Stegun (26.2.17).</p></div>
                 </div>
                 <div class="method-col">
-                  <h3>Increased limits factor (ILF)</h3>
+                  <h3>Layer loss and ILF</h3>
                   <div class="method-formulas">
-                    <p class="method-formula">ILF = L(<var>b</var>) / L(<var>a</var>), &nbsp; Excess = L(<var>b</var>) &minus; L(<var>a</var>)</p>
-                    <p class="method-formula is-sub">E[Layer | <var>X</var> &gt; <var>a</var>] = (L(<var>b</var>) &minus; L(<var>a</var>)) / P(<var>X</var> &gt; <var>a</var>)</p>
+                    <p class="method-formula">ILF = L(<var>b</var>) / L(<var>a</var>)</p>
+                    <p class="method-formula">Loss per claim = L(<var>b</var>) &minus; L(<var>a</var>)</p>
+                    <p class="method-formula">Payout per hit = loss per claim / P(<var>X</var> &gt; <var>a</var>)</p>
                   </div>
-                  <p class="method-note">Attachment <var>a</var> sets the ILF base; exhaustion point <var>b</var> defines layer width <var>b</var> &minus; <var>a</var>.</p>
+                  <p class="method-note"><span id="layer-bounds"></span><br><span id="layer-math"></span></p>
                 </div>
                 <div class="method-col">
-                  <h3>Monte Carlo Verification</h3>
+                  <h3>Monte Carlo check</h3>
                   <div class="method-formulas">
                     <p class="method-formula"><var>N</var> = 65,536 draws · seed 2026</p>
-                    <p class="method-formula is-sub">SE = sample SD of payments / √<var>N</var></p>
+                    <p class="method-formula is-sub">SE = sample SD of all payments / √<var>N</var></p>
                   </div>
-                  <p class="method-note">The standard error uses all simulated payments, including zeros. Fixed draws let you repeat the comparison. Below 30 observed or expected hits we flag sparse samples and omit relative errors.</p><p class="method-note" id="mc-details"></p>
+                  <p class="method-note" id="mc-details"></p>
                 </div>
               </div>
-              <p class="method-note" id="layer-math"></p>
               <div id="curve-data"></div>
-              <p class="method-footnote">Synthetic model · excludes client data, ALAE, and treaty terms.</p>
+              <p class="method-footnote">Synthetic claims average $100,000. Losses exclude claim expenses, treaty adjustments and pricing loads. Figures are rounded.</p>
             </details>
             <div class="lab-meta-links">
               <a class="text-link" href="https://github.com/SinisterRob/SinisterRob.github.io/blob/main/src/excess_layers.rs" target="_blank" rel="noopener noreferrer" data-track="rust-source">Rust model source ↗</a>

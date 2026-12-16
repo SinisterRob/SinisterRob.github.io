@@ -1075,11 +1075,12 @@ function showModel(exports) {
     const key = byId('curve-key');
     key.hidden = view !== 'ilf';
     const note = byId('plot-note');
+    note.hidden = view === 'ilf';
     if (view === 'ilf') {
       lastPlot = renderIlf(svg, plotWidth, activeLev, tail, attach, limit, ilf);
       chartTitleLabel.textContent = 'Loss-only ILF';
       key.innerHTML = TAILS.map((name, i) => `<span class="ref-${i}${tail === i ? ' current' : ''}">${name}</span>`).join('');
-      note.textContent = `All curves use ${compactDollars(attach)} as their base. The selected curve reaches ${ratio(ilf)} at ${compactDollars(limit)}.`;
+      note.textContent = '';
     } else {
       const survival = view === 'survival';
       const { distributions, tailPeaks } = ensurePdfData();
@@ -1114,8 +1115,12 @@ function showModel(exports) {
     byId('sim-delta').textContent = sparse
       ? `Sparse sample · ${hits} ${hits === 1 ? 'hit' : 'hits'} (${expected.toFixed(2)} expected)`
       : comparison;
-    byId('mc-details').textContent = `${hits.toLocaleString('en-US')} hits vs. ${expected.toFixed(2)} expected. ` +
-      (sparse ? 'Too few hits for a stable comparison.' : `Estimated sampling SE ${money(se)} per claim. This checks the implementation under the selected assumptions.`);
+    const hitCount = hits.toLocaleString('en-US');
+    const expectedCount = expected.toLocaleString('en-US', { maximumFractionDigits: expected < 30 ? 2 : 0 });
+    const diagnostic = sparse
+      ? 'Relative error omitted below 30 observed or expected hits.'
+      : `Sampling SE ≈ ${money(se)} per claim, including zero payments.`;
+    byId('mc-details').textContent = `${hitCount} ${hits === 1 ? 'hit' : 'hits'} (${expectedCount} expected). ${diagnostic}`;
   }
 
   function auditLayer() {
@@ -1125,7 +1130,7 @@ function showModel(exports) {
     const rows = TAILS.map((name,i) => [name, model === 'spliced' ? PARETO_ALPHAS[i] : TAIL_SIGMAS[i],
       ratio(activeLev(i,b)/activeLev(i,a)),money(activeExpectedLayer(i,a,b,1)),
       chance(activeExceedanceProb(i,a)),chance(activeExceedanceProb(i,b))]);
-    byId('curve-data').replaceChildren(dataTable('Compare at the same attachment and top', ['Tail','Parameter','ILF','Per claim','Reach','Exhaust'],rows));
+    byId('curve-data').replaceChildren(dataTable(`Tail comparison · ${compactDollars(b - a)} above ${compactDollars(a)}`, ['Tail','Parameter','ILF','Per claim','Reach','Exhaust'],rows));
   }
   byId('method-drawer').addEventListener('toggle',auditLayer);
 
@@ -1207,20 +1212,18 @@ function showModel(exports) {
     byId('layer-story').textContent = `${chance(pAtt)} of claims reach this layer, with an average payment of ${money(avgHit)} when triggered. ${chance(pTop)} of all claims exhaust the ${compactDollars(width)} limit.`;
     const spliced = model === 'spliced';
     const splice = spliced ? spThreshold(body,tail) : 0;
-    byId('severity-title').textContent = spliced ? 'Gamma–Pareto splice' : 'Lognormal loss';
+    byId('severity-title').textContent = spliced ? 'Gamma–Pareto splice' : 'Lognormal severity';
     byId('splice-note').hidden = !spliced;
     byId('lognormal-math').hidden = spliced;
-    if (spliced) byId('splice-note').textContent = `The truncated Gamma body (${BODY_SHAPES[body]}) meets the Pareto tail (${PARETO_ALPHAS[tail]}) at ${money(splice)}. ${chance(activeExceedanceProb(tail,splice))} of claims exceed the splice. The splice is at 1.4 × shape × scale. The densities match there and the distribution is scaled to a $100,000 mean.`;
-    byId('layer-math').textContent = `Capped loss L(x) = E[min(X, x)]. ${money(primary + excess)} ÷ ${money(primary)} = ${ratio(ilf)}. Their difference is ${formattedExcess} per claim, including claims below attachment. Reach and exhaust probabilities refer to all claims. Displayed values are rounded.`;
-    const moderate = activeExpectedLayer(1,attach,limit,1);
-    const diff = excess - moderate;
-    const baseline = tail === 1 ? 'Moderate tail' :
-      `${money(Math.abs(diff))} ${diff > 0 ? 'more' : 'less'} per claim than the moderate tail (${money(moderate)})`;
+    if (spliced) {
+      const share = chance(activeExceedanceProb(tail, splice));
+      byId('splice-note').textContent =
+        `Gamma (${BODY_SHAPES[body]}) and Pareto (${PARETO_ALPHAS[tail]}) densities meet at ${money(splice)} ` +
+        `(1.4 × shape × scale). ${share} of claims exceed this point.`;
+    }
+    byId('layer-bounds').textContent = `Attachment a = ${compactDollars(attach)}, top b = ${compactDollars(limit)}`;
+    byId('layer-math').textContent = `${money(primary + excess)} ÷ ${money(primary)} ≈ ${ratio(ilf)}`;
     const shape = spliced ? `Gamma k = ${BODY_SHAPES[body].slice(4)}, Pareto ${PARETO_ALPHAS[tail]} · splice ${money(splice)}` : `Lognormal ${TAIL_SIGMAS[tail]}`;
-    const insight = spliced && activeExpectedLayer(2,attach,limit,1) < moderate
-      ? 'The heavier tail pays less here. The fixed mean shifts the splice, and losses above the top cannot increase the payout.'
-      : lock.checked ? 'Width is fixed. Moving either point moves both.' : 'Moving attachment alone changes both the width and the ILF base.';
-    byId('layer-compare').textContent = `${shape} · ${baseline}. ${insight}`;
     auditLayer();
     if (immediateMc) updateScenario(0,{
       a: attach === 100000 ? null : attach, b: limit === 350000 ? null : limit,
