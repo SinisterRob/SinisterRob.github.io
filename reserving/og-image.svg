@@ -1,0 +1,44 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630" viewBox="0 0 1200 630" role="img" aria-label="RAA chain ladder with $52.1M IBNR and $26.9M Mack prediction standard error.">
+  <defs>
+    <linearGradient id="bgGrad" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#f7f4ee"/>
+      <stop offset="100%" stop-color="#ece6da"/>
+    </linearGradient>
+  </defs>
+
+  <rect width="1200" height="630" fill="url(#bgGrad)"/>
+  <rect x="28" y="28" width="1144" height="574" rx="22" fill="#fdfcf9" stroke="#dfd9cc" stroke-width="2"/>
+
+  <!-- Editorial accent top rule -->
+  <rect x="28" y="28" width="1144" height="8" rx="4" fill="#9e3a12"/>
+
+  <!-- Author and domain -->
+  <rect x="82" y="84" width="56" height="56" rx="12" fill="#9e3a12"/>
+  <rect x="85.5" y="87.5" width="49" height="49" rx="9" fill="none" stroke="#fdfcf9" stroke-opacity="0.25" stroke-width="1.5"/>
+  <text x="110" y="121" text-anchor="middle" fill="#fdfcf9" font-family="Georgia, 'Times New Roman', serif" font-size="27" font-weight="500">RJ</text>
+
+  <text x="156" y="106" fill="#9e3a12" font-family="ui-monospace, 'SF Mono', Menlo, Consolas, monospace" font-size="15" font-weight="600" letter-spacing="1.8">ROBERT JURGENS, FCAS</text>
+  <text x="156" y="130" fill="#525b66" font-family="ui-monospace, 'SF Mono', Menlo, Consolas, monospace" font-size="14" letter-spacing="0.6">sinisterrob.github.io/reserving/</text>
+
+  <g fill="#14171a" font-family="Georgia, 'Times New Roman', serif" font-size="78" letter-spacing="-1.5">
+    <text x="82" y="259">Loss reserving</text>
+    <text x="82" y="352">&amp; uncertainty</text>
+  </g>
+  <path d="M82 412H649" stroke="#dfd9cc" stroke-width="2"/>
+  <g fill="#525b66" font-family="sans-serif" font-size="26">
+    <text x="82" y="472">Compare chain ladder, Bornhuetter–</text>
+    <text x="82" y="513">Ferguson and Cape Cod estimates.</text>
+  </g>
+  <rect x="696" y="85" width="420" height="460" rx="16" fill="#f7f4ee" stroke="#dfd9cc" stroke-width="1.5"/>
+  <text x="734" y="149" fill="#9e3a12" font-family="monospace" font-weight="bold" font-size="19" letter-spacing="1.3">RAA · CHAIN LADDER</text>
+  <g font-family="Georgia, 'Times New Roman', serif" fill="#14171a" font-size="71">
+    <text x="730" y="246">$52.1M</text>
+    <text x="730" y="421">$26.9M</text>
+  </g>
+  <path d="M734 326H1076" stroke="#dfd9cc" stroke-width="2"/>
+  <g fill="#525b66" font-family="sans-serif" font-size="23">
+    <text x="734" y="287">Estimated IBNR</text>
+    <text x="734" y="462">Mack prediction</text>
+    <text x="734" y="492">standard error</text>
+  </g>
+</svg>

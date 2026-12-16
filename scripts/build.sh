@@ -33,7 +33,7 @@ node <<'JS'
 const fs = require("fs");
 WebAssembly.instantiate(fs.readFileSync("excess_layers.wasm")).then(({ instance }) => {
   const e = instance.exports;
-  for (const fn of ["limited_expected_value", "expected_layer", "simulated_layer", "exceedance_prob", "severity_pdf"]) {
+  for (const fn of ["limited_expected_value", "expected_layer", "simulated_layer", "simulation_hits", "simulation_se", "exceedance_prob", "severity_pdf"]) {
     if (typeof e[fn] !== "function") throw new Error("Missing export: " + fn);
   }
   const primary = e.expected_layer(1, 100000, 350000, 0);
@@ -48,9 +48,11 @@ WebAssembly.instantiate(fs.readFileSync("excess_layers.wasm")).then(({ instance 
 });
 JS
 
-if command -v rsvg-convert >/dev/null 2>&1 && [ -f og-image.svg ]; then
-  echo "==> Rendering og-image.png from og-image.svg..."
-  rsvg-convert -w 1200 -h 630 og-image.svg -o og-image.png
+if command -v rsvg-convert >/dev/null 2>&1; then
+  for preview in og-image reserving/og-image; do
+    echo "==> Rendering $preview.png from $preview.svg..."
+    rsvg-convert -w 1200 -h 630 "$preview.svg" -o "$preview.png"
+  done
 fi
 
 if command -v python3 >/dev/null 2>&1 && [ -f scripts/generate-reserving-page.py ]; then

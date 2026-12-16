@@ -55,6 +55,11 @@ def check_html(failures: list[str]) -> set[str]:
     if missing_files:
         failures.append(f"Missing local asset references in index.html: {missing_files}")
 
+    for folder in (ROOT, ROOT / "reserving"):
+        preview = folder / "og-image.png"
+        if not preview.is_file() or preview.read_bytes()[16:24] != (1200).to_bytes(4, "big") + (630).to_bytes(4, "big"):
+            failures.append(f"Missing or incorrectly sized 1200×630 preview: {preview}")
+
     res_page = ROOT / "reserving" / "index.html"
     gen_script = ROOT / "scripts" / "generate-reserving-page.py"
     if gen_script.exists():
@@ -134,7 +139,7 @@ def check_css(failures: list[str]) -> None:
 
 def check_js(id_set: set[str], failures: list[str]) -> None:
     node = shutil.which("node")
-    for js_file in ("excess-layers.js", "reserving-lab.js"):
+    for js_file in ("labs.js", "excess-layers.js", "reserving-lab.js"):
         path = ROOT / js_file
         if not path.exists():
             failures.append(f"Missing expected JS file: {js_file}")
@@ -191,13 +196,17 @@ const assert = require("assert");
 const fs = require("fs");
 (async () => {
   const ex = (await WebAssembly.instantiate(fs.readFileSync("excess_layers.wasm"))).instance.exports;
-  for (const fn of ["limited_expected_value", "expected_layer", "simulated_layer", "exceedance_prob", "severity_pdf"]) {
+  for (const fn of ["limited_expected_value", "expected_layer", "simulated_layer", "simulation_hits", "simulation_se", "exceedance_prob", "severity_pdf"]) {
     assert.strictEqual(typeof ex[fn], "function", `excess_layers.wasm missing ${fn}`);
   }
   const primary = ex.expected_layer(1, 100000, 350000, 0);
   const excess = ex.expected_layer(1, 100000, 350000, 1);
   assert.ok(Math.abs(primary - 61707.51) < 0.05, `primary=${primary}`);
   assert.ok(Math.abs(excess - 29650.34) < 0.05, `excess=${excess}`);
+
+  const rare = ex.simulated_layer(0, 975000, 1000000, 1);
+  assert.strictEqual(ex.simulation_hits(), 1);
+  assert.ok(Math.abs(rare - ex.simulation_se()) < 1e-10);
 
   const rk = (await WebAssembly.instantiate(fs.readFileSync("reserving_kernels.wasm"))).instance.exports;
   for (const fn of ["memory", "rk_n_max", "rk_tri_ptr", "rk_chain_ladder", "rk_mack", "rk_cape_cod"]) {
@@ -257,13 +266,13 @@ def run_browser_checks(failures: list[str]) -> None:
             # 1. Load home & verify both WASM simulators hydrate
             page.goto(f"{base_url}/", wait_until="domcontentloaded")
             page.wait_for_selector("#excess-layers[data-ready]", timeout=8000)
-            page.wait_for_selector("#reserving-lab[data-ready]", timeout=8000)
+            page.wait_for_selector("#reserving-lab[data-ready]", state="attached", timeout=8000)
 
             ilf_val = page.locator("#ilf").text_content()
             sim_delta = page.locator("#sim-delta").text_content()
             if ilf_val != "1.48×":
                 failures.append(f"Unexpected baseline ILF: {ilf_val!r}")
-            if "MC error vs. closed-form" not in (sim_delta or ""):
+            if sim_delta != "+0.3% vs. formula":
                 failures.append(f"Missing MC error label: {sim_delta!r}")
 
             # 1b. Switch Distribution to Gamma–Pareto, pick body k = 6.0, and verify labels & ILF update
@@ -285,12 +294,36 @@ def run_browser_checks(failures: list[str]) -> None:
             if page.locator("#body-severity-row").is_visible():
                 failures.append("Gamma body row did not hide after returning to Lognormal")
 
-            # 2. Test side-arrow navigation -> Reserving lab & interactions
-            page.click("#lab-next")
-            page.wait_for_function(
-                "Math.abs(document.getElementById('lab-track').scrollLeft - document.getElementById('lab-track').clientWidth) < 3",
-                timeout=4000,
-            )
+            page.check("#width-lock")
+            page.fill("#attach-input", "150")
+            page.press("#attach-input", "Enter")
+            if page.input_value("#top-input") != "400":
+                failures.append("A locked $250k layer changed width")
+            page.click("#reset-case")
+            page.click("#slide-ilf .info-tip >> nth=0")
+            page.keyboard.press("Escape")
+            if not page.locator("#slide-ilf .info-tip:focus").count():
+                failures.append("Closing a definition failed to return focus")
+
+            # Only the selected panel should participate in the focus order.
+            page.focus("#tab-ilf")
+            page.keyboard.press("ArrowRight")
+            if not page.locator("#tab-reserving:focus[aria-selected=true]").count():
+                failures.append("ArrowRight did not activate the reserving tab")
+            for selector in ("#reset-case", "#share-case", "[data-res-dataset=raa]"):
+                page.keyboard.press("Tab")
+                if not page.locator(selector + ":focus").count():
+                    failures.append(f"Unexpected focus order at {selector}")
+            if page.url != base_url + "/reserving/" or page.is_visible("#slide-ilf"):
+                failures.append("Active panel and canonical route disagree")
+            if not page.evaluate("""() => {
+                const bars = document.querySelectorAll('.chart-bar-group');
+                if (bars.length !== 10) return false;
+                const line = bars[9].querySelector('.chart-whisker');
+                const rect = bars[9].querySelector('.chart-bar-reported');
+                return line && +line.getAttribute('y2') > +rect.getAttribute('y') + +rect.getAttribute('height');
+            }"""):
+                failures.append("RAA year 10 minus one SE should extend below zero")
             res_ibnr = page.locator("#res-ibnr").text_content()
             res_se = page.locator("#res-se").text_content()
             if res_ibnr != "$52.1M" or res_se != "$26.9M":
@@ -300,24 +333,55 @@ def run_browser_checks(failures: list[str]) -> None:
             cf_18m = page.locator("#res-cf-18m-cum").text_content()
             if cf_6m != "$8.8M" or cf_12m != "$17.5M" or cf_18m != "$24.0M":
                 failures.append(
-                    f"Unexpected RAA cash flow projection: 6m={cf_6m!r}, 12m={cf_12m!r}, 18m={cf_18m!r}"
+                    f"Unexpected RAA incurred emergence: 6m={cf_6m!r}, 12m={cf_12m!r}, 18m={cf_18m!r}"
                 )
 
+            page.click('[data-res-method="bf"]')
+            if page.text_content("#res-ibnr") != "$68.4M" or page.locator(".chart-whisker").count():
+                failures.append("RAA BF should have its own estimate without Mack whiskers")
             page.click('[data-res-dataset="auto"]')
             page.click('[data-res-method="cc"]')
             page.click('[data-res-view="pattern"]')
             if "US Auto" not in (page.locator("#res-chart-label").text_content() or ""):
                 failures.append("Reserving chart label did not update to US Auto")
 
-            # Reset to RAA / CL / Ultimate and return via left arrow
-            page.click('[data-res-dataset="raa"]')
-            page.click('[data-res-method="cl"]')
+            if page.text_content("#runoff-title") != "Payment runoff":
+                failures.append("Paid triangle mislabeled")
             page.click('[data-res-view="ultimate"]')
-            page.click("#lab-prev")
-            page.wait_for_function("document.getElementById('lab-track').scrollLeft < 3", timeout=4000)
+            page.click('[data-res-method="bf"]')
+            page.fill("#res-elr-input", "75.5")
+            valid = page.text_content("#res-ibnr")
+            if page.locator(".chart-whisker").count() or "Mack" in page.inner_text("#risk-label"):
+                failures.append("Mack uncertainty applied to BF")
+            page.fill("#res-elr-input", "300")
+            if not page.inner_text("#elr-error") or page.text_content("#res-ibnr") != valid:
+                failures.append("Out-of-range ELR should preserve the last valid estimate with an error")
+            page.press("#res-elr-input", "Tab")
+            if page.input_value("#res-elr-input") != "75.5":
+                failures.append("ELR input disagrees with last valid estimate")
+            page.click("#res-audit summary")
+            page.wait_for_selector("#res-tables table", state="attached", timeout=3000)
+            if page.locator("#res-tables table").count() != 3:
+                failures.append("Missing triangle, development or accident year table")
+            context.grant_permissions(["clipboard-read", "clipboard-write"])
+            page.click("#share-case")
+            page.wait_for_function("document.querySelector('#share-status').textContent.includes('copied')")
+            link = page.evaluate("navigator.clipboard.readText()")
+            if link != page.url + "#lab":
+                failures.append(f"Incorrect scenario link {link}")
+            shared = browser.new_page()
+            shared.goto(link, wait_until="domcontentloaded")
+            shared.wait_for_selector("#reserving-lab[data-ready]", timeout=8000)
+            if shared.text_content("#res-ibnr") != valid or shared.input_value("#res-elr-input") != "75.5":
+                failures.append("New browser session did not restore the shared BF scenario")
+            shared.close()
+            page.click("#reset-case")
+            page.click("#tab-ilf")
 
-            # 3. Check layout geometry across Desktop (1440), Tablet (1024), Mobile (375)
-            for width, height, label in [(1440, 900, "desktop"), (1024, 768, "tablet"), (375, 812, "mobile")]:
+            # Check both sides of responsive breakpoints, including a 320 CSS pixel viewport.
+            for width in (320, 375, 390, 720, 834, 900, 1024, 1440):
+                height = 900
+                label = "layout"
                 page.set_viewport_size({"width": width, "height": height})
                 page.wait_for_timeout(120)
                 geom = page.evaluate(
@@ -331,8 +395,8 @@ def run_browser_checks(failures: list[str]) -> None:
                             scrollWidth: document.documentElement.scrollWidth,
                             clientWidth: document.documentElement.clientWidth,
                             switcher: r(document.querySelector('.lab-switcher')),
-                            prev: r(document.getElementById('lab-prev')),
-                            next: r(document.getElementById('lab-next')),
+                            prev: r(document.getElementById('tab-ilf')),
+                            next: r(document.getElementById('tab-reserving')),
                             title: r(document.getElementById('lab-title')),
                             workCols: getComputedStyle(document.querySelector('#work .editorial-columns')).display,
                         };
@@ -342,10 +406,10 @@ def run_browser_checks(failures: list[str]) -> None:
                     failures.append(
                         f"[{label} {width}px] horizontal page overflow: {geom['scrollWidth']} > {geom['clientWidth']}"
                     )
-                if rects_overlap(geom["switcher"], geom["prev"]) or rects_overlap(geom["switcher"], geom["next"]):
-                    failures.append(f"[{label} {width}px] side arrows overlap lab switcher tabs")
+                if rects_overlap(geom["prev"], geom["next"]):
+                    failures.append(f"[{label} {width}px] lab tabs overlap")
                 if rects_overlap(geom["title"], geom["prev"]) or rects_overlap(geom["title"], geom["next"]):
-                    failures.append(f"[{label} {width}px] side arrows overlap lab title")
+                    failures.append(f"[{label} {width}px] tabs overlap lab title")
                 if geom["workCols"] != "grid":
                     failures.append(f"[{label} {width}px] #work .editorial-columns display={geom['workCols']!r}")
 
@@ -360,16 +424,31 @@ def run_browser_checks(failures: list[str]) -> None:
                 timeout=2000,
             )
 
-            # 5. Verify /reserving/ route opens on slide 2 with zero errors
-            page.goto(f"{base_url}/reserving/", wait_until="domcontentloaded")
-            page.wait_for_selector("#reserving-lab[data-ready]", timeout=8000)
-            page.wait_for_function(
-                "Math.abs(document.getElementById('lab-track').scrollLeft - document.getElementById('lab-track').clientWidth) < 3",
-                timeout=4000,
-            )
-            res_route_h1 = page.locator("h1").text_content()
-            if "Loss Reserving" not in (res_route_h1 or ""):
-                failures.append(f"/reserving/ expected reserving H1, got {res_route_h1!r}")
+            # Regression for sparse losses rounded to zero, plus original entry points.
+            page.goto(base_url + "/?a=975000&b=1000000&tail=0", wait_until="domcontentloaded")
+            page.wait_for_selector("#excess-layers[data-ready]", timeout=8000)
+            if (page.text_content("#loss-excess-key") != "$0.11"
+                    or page.text_content("#sim-check") != "$0.38"
+                    or "Sparse" not in page.inner_text("#sim-delta")):
+                failures.append("Rare losses rounded to zero or compared using unstable relative error")
+            page.click('[data-severity-model="spliced"]')
+            page.keyboard.press("Control+k")
+            page.fill("#cmd-input", "high")
+            page.press("#cmd-input", "Enter")
+            page.wait_for_function("location.hash === '#lab'", timeout=3000)
+            if (page.input_value("#attach-input") != "250" or page.input_value("#top-input") != "1000"
+                    or not page.locator('[data-severity-model="lognormal"][aria-pressed=true]').count()):
+                failures.append("High layer command did not restore the lognormal scenario")
+            for path in ("/reserving/", "/?lab=reserving"):
+                page.goto(base_url + path, wait_until="domcontentloaded")
+                page.wait_for_selector("#reserving-lab[data-ready]", timeout=8000)
+                if not page.is_visible("#reserving-title") or page.is_visible("#slide-ilf"):
+                    failures.append(f"Wrong panel on {path}")
+            static = browser.new_page(java_script_enabled=False)
+            static.goto(base_url + "/reserving/", wait_until="domcontentloaded")
+            if not static.is_visible("#reserving-title") or static.is_visible("#slide-ilf"):
+                failures.append("Static reserving page shows wrong example")
+            static.close()
 
             if page_errors:
                 failures.extend(page_errors)
@@ -405,11 +484,8 @@ def main() -> int:
             print(f"  - {item}", file=sys.stderr)
         return 1
 
-    mode = "static" if args.static_only else "static + browser"
-    print(
-        f"verify-site OK ({mode}: HTML/CSS/JS dedupe, Rust+WASM x2, "
-        "carousel arrows, 1440/1024/375 layout, dark mode, #work, 0 errors)"
-    )
+    mode = "static" if args.static_only else "static + browser, scenarios, keyboard and 320–1440px layout"
+    print(f"verify-site OK ({mode})")
     return 0
 
 

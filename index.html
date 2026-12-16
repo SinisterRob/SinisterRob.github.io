@@ -3,8 +3,8 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Excess Layer ILF &amp; Mack Loss Reserving Simulators | Robert Jurgens, FCAS</title>
-  <meta name="description" content="Interactive Rust/WebAssembly actuarial simulators for excess-layer ILFs (lognormal &amp; Gamma–Pareto) and Mack chain-ladder loss reserving. By Robert Jurgens, FCAS.">
+  <title>Robert Jurgens, FCAS | Captive Insurance, Pricing &amp; Reserving</title>
+  <meta name="description" content="Robert Jurgens, FCAS, advises captive boards on pricing and reserves. Explore loss layers and compare reserve estimates in two interactive actuarial labs.">
   <meta name="author" content="Robert Jurgens, FCAS">
   <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1">
   <meta name="referrer" content="strict-origin-when-cross-origin">
@@ -17,8 +17,8 @@
   <meta property="og:url" content="https://sinisterrob.github.io/">
   <meta property="og:site_name" content="Robert Jurgens, FCAS">
   <meta property="og:locale" content="en_US">
-  <meta property="og:title" content="Excess Layer ILF &amp; Mack Loss Reserving Simulators | Robert Jurgens, FCAS">
-  <meta property="og:description" content="Interactive Rust/WebAssembly actuarial simulators for excess-layer ILFs (lognormal &amp; Gamma–Pareto) and Mack chain-ladder loss reserving. By Robert Jurgens, FCAS.">
+  <meta property="og:title" content="Robert Jurgens, FCAS | Captive Insurance, Pricing &amp; Reserving">
+  <meta property="og:description" content="Robert Jurgens, FCAS, advises captive boards on pricing and reserves. Explore loss layers and compare reserve estimates in two interactive actuarial labs.">
   <meta property="og:image" content="https://sinisterrob.github.io/og-image.png">
   <meta property="og:image:type" content="image/png">
   <meta property="og:image:width" content="1200">
@@ -27,13 +27,14 @@
 
   <!-- Twitter / X Card -->
   <meta name="twitter:card" content="summary_large_image">
-  <meta name="twitter:title" content="Excess Layer ILF &amp; Mack Loss Reserving Simulators | Robert Jurgens, FCAS">
-  <meta name="twitter:description" content="Interactive Rust/WebAssembly actuarial simulators for excess-layer ILFs (lognormal &amp; Gamma–Pareto) and Mack chain-ladder loss reserving. By Robert Jurgens, FCAS.">
+  <meta name="twitter:title" content="Robert Jurgens, FCAS | Captive Insurance, Pricing &amp; Reserving">
+  <meta name="twitter:description" content="Robert Jurgens, FCAS, advises captive boards on pricing and reserves. Explore loss layers and compare reserve estimates in two interactive actuarial labs.">
   <meta name="twitter:image" content="https://sinisterrob.github.io/og-image.png">
   <meta name="twitter:image:alt" content="Excess Layer and ILF Simulator by Robert Jurgens, FCAS, showing the 1.48× baseline ILF.">
 
+  <noscript><style>.lab-switcher-row, .header-tools, .info-tip, .case-actions, .lab-controls-bar, .chart-panel-head .segmented, .copy-email, #print-brief, .chart-scrub-hint, #reserving-chart {display:none!important}</style></noscript>
   <link rel="icon" href="favicon.svg" type="image/svg+xml">
-  <link rel="preload" href="excess_layers.wasm?v=20261126b" as="fetch" crossorigin>
+  <link rel="preload" href="excess_layers.wasm?v=20261215" as="fetch" crossorigin>
   <link rel="preload" href="reserving_kernels.wasm" as="fetch" crossorigin>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -72,7 +73,7 @@
             ['fbclid', 'gclid', 'mc_cid', 'mc_eid', 'igshid', 'si', 'umami_ignore', 'debug_analytics'].forEach(function (k) {
               u.searchParams.delete(k);
             });
-            payload.url = u.pathname + (u.search || '');
+            payload.url = u.pathname;
           } catch (e) {}
         }
         return payload;
@@ -80,10 +81,10 @@
     })();
   </script>
 
-  <link rel="stylesheet" href="style.css?v=20261127j">
+  <link rel="stylesheet" href="style.css?v=20261215">
   <script defer src="https://cloud.umami.is/script.js" data-website-id="243f7a71-e9b3-4152-a72c-cc99fc4e9788" data-domains="sinisterrob.github.io" data-exclude-hash="true" data-performance="true" data-errors="true" data-environment="production" data-before-send="umamiBeforeSend"></script>
-  <script type="module" src="excess-layers.js?v=20261127d"></script>
-  <script type="module" src="reserving-lab.js?v=20261127e"></script>
+  <script type="module" src="excess-layers.js?v=20261215"></script>
+  <script type="module" src="reserving-lab.js?v=20261215"></script>
 
   <script type="application/ld+json">
   {
@@ -101,7 +102,7 @@
         "@type": "WebPage",
         "@id": "https://sinisterrob.github.io/#webpage",
         "url": "https://sinisterrob.github.io/",
-        "name": "Excess Layer ILF & Mack Loss Reserving Simulators | Robert Jurgens, FCAS",
+        "name": "Robert Jurgens, FCAS | Captive Insurance, Pricing & Reserving",
         "isPartOf": { "@id": "https://sinisterrob.github.io/#website" },
         "mainEntity": [
           { "@id": "https://sinisterrob.github.io/#ilf-lab" },
@@ -114,7 +115,7 @@
           "width": 1200,
           "height": 630
         },
-        "dateModified": "2026-11-27"
+        "dateModified": "2026-12-15"
       },
       {
         "@type": "Person",
@@ -216,7 +217,7 @@
         "applicationCategory": "FinanceApplication",
         "operatingSystem": "Any",
         "browserRequirements": "Requires WebAssembly",
-        "description": "Client-side Rust/WebAssembly actuarial loss reserving simulator computing Chain-Ladder ultimates, Mack (1993) process and parameter standard errors, Cape Cod estimates, and cash-flow projections on standard P&C triangles.",
+        "description": "Client-side Rust/WebAssembly actuarial loss reserving simulator computing Chain-Ladder ultimates, Mack (1993) process and parameter standard errors, Bornhuetter–Ferguson and Cape Cod estimates, and paid or incurred development on standard P&C triangles.",
         "isAccessibleForFree": true,
         "author": { "@id": "https://sinisterrob.github.io/#person" }
       },
@@ -266,6 +267,7 @@
           <a href="#contact" data-nav="contact">Contact</a>
         </nav>
         <div class="header-tools">
+          <button type="button" class="quiet" id="menu-toggle" aria-controls="mobile-nav" aria-expanded="false">Menu</button>
           <button class="cmd-trigger" id="cmd-trigger" type="button" aria-haspopup="dialog" aria-controls="cmd-dialog" aria-label="Open quick jump menu" title="Quick jump & actions (Ctrl+K or ⌘K)">
             <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
               <circle cx="11" cy="11" r="7"/>
@@ -285,7 +287,7 @@
         </div>
       </div>
     </div>
-    <nav class="mobile-nav" id="mobile-nav" aria-label="Mobile">
+    <nav class="mobile-nav" id="mobile-nav" hidden aria-label="Mobile">
       <div class="wrap mobile-nav-inner">
         <a href="#lab" data-nav="lab">Lab</a>
         <a href="#work" data-nav="work">Capabilities</a>
@@ -307,6 +309,7 @@
         <p class="print-role">Senior Actuarial Consultant · Captive Insurance, Pricing &amp; Loss Reserving</p>
       </div>
       <div class="print-masthead-right">
+        <p>Model 2026.12 · <span id="print-date"></span></p>
         <p>Chicago, Illinois · robertdjurgens@gmail.com</p>
         <p>sinisterrob.github.io · github.com/SinisterRob</p>
         <p>linkedin.com/in/robert-jurgens-fcas-352017143</p>
@@ -315,50 +318,54 @@
 
     <div class="author-intro">
       <div class="wrap author-inner">
-        <p>P&amp;C actuary working in captive insurance, pricing, and reserving.</p>
-        <a class="text-link lab-jump" href="#lab" data-nav="hero-lab">Open the simulator <span aria-hidden="true">↓</span></a>
+        <div>
+          <h1>I’m Robert Jurgens, <span>FCAS</span></h1>
+          <p>I build pricing and reserving models and help captive insurance boards understand what’s driving their next renewal.</p>
+        </div>
+        <a class="text-link lab-jump" href="#experience" data-nav="experience">My consulting work ↓</a>
       </div>
     </div>
 
-    <section class="section section-lab" id="lab" aria-labelledby="lab-title">
+    <section class="section section-lab" id="lab" aria-label="Actuarial labs">
       <div class="wrap lab-switcher-row">
         <div class="lab-switcher" role="tablist" aria-label="Interactive actuarial simulators">
           <button type="button" class="lab-tab" role="tab" id="tab-ilf" aria-selected="true" aria-controls="slide-ilf" data-lab-slide="0">
             <span class="lab-tab-num">01</span>
-            <span>Excess Layer &amp; ILF</span>
+            <span>Excess layers</span>
           </button>
-          <button type="button" class="lab-tab" role="tab" id="tab-reserving" aria-selected="false" aria-controls="slide-reserving" data-lab-slide="1">
+          <button type="button" class="lab-tab" role="tab" id="tab-reserving" tabindex="-1" aria-selected="false" aria-controls="slide-reserving" data-lab-slide="1">
             <span class="lab-tab-num">02</span>
-            <span>Loss Reserving &amp; Mack SE</span>
+            <span>Reserving</span>
           </button>
         </div>
+        <div class="case-actions">
+          <button class="quiet" id="reset-case" type="button">Reset</button>
+          <button class="quiet" id="share-case" aria-label="Copy link to this scenario" type="button">Copy link</button>
+        </div>
+        <span id="share-status" role="status" aria-atomic="true"></span>
+        <input id="share-url" type="text" aria-label="Scenario link" hidden readonly>
       </div>
-
-      <div class="lab-carousel-stage" id="lab-carousel-stage">
-        <button type="button" class="lab-side-arrow is-prev" id="lab-prev" aria-label="Previous simulator: Excess Layer & ILF" title="Excess Layer & ILF Simulator" disabled>
-          <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-            <path d="M15 18l-6-6 6-6"/>
-          </svg>
-        </button>
-
-        <div class="lab-track" id="lab-track" aria-label="Actuarial simulator carousel">
+      <noscript><p class="wrap"><a href="https://sinisterrob.github.io/">Excess layers</a> · <a href="https://sinisterrob.github.io/reserving/">Loss reserving</a></p></noscript>
+      <div class="lab-stage">
+        <div class="lab-track" id="lab-track">
           <div class="lab-slide" id="slide-ilf" role="tabpanel" aria-labelledby="tab-ilf" data-slide-index="0">
             <div class="wrap">
               <div class="lab-heading">
-                <h1 id="lab-title">Excess Layer &amp; Increased Limits Factor (ILF) Simulator</h1>
-                <p class="lab-subtitle" id="lab-subtitle">Compare layer loss and ILFs using synthetic lognormal or spliced Gamma–Pareto claims ($100k mean).</p>
+                <h2 id="lab-title" class="lab-title-display">Excess layer pricing</h2>
+                <p class="lab-subtitle" id="lab-subtitle">How much does this layer pay? Try different attachments and tails on synthetic claims averaging $100,000.</p>
               </div>
 
               <article class="lab-shell" id="excess-layers">
           <p id="model-status" class="model-status" role="status" hidden></p>
-          <noscript><p class="model-status">Showing baseline values ($350k limit, moderate tail). Enable JavaScript to run the interactive WebAssembly model.</p></noscript>
+          <noscript><p class="model-status">Showing baseline values ($350k exhaustion point, moderate tail). Enable JavaScript to run the interactive WebAssembly model.</p></noscript>
 
           <div class="calculator" id="layer-calculator">
+            <p class="mini" id="layer-mini">$29,650 per claim · ILF 1.48×</p>
             <div class="lab-controls-bar is-two-col">
               <div class="control-group slider-group">
                 <div class="layer-input-labels">
                   <label for="layer-attach">Attachment point <span class="attach-readout" id="attach-value" aria-hidden="true">$100k</span></label>
-                  <label for="layer-top">Coverage limit <span class="limit-readout" id="top-value" aria-hidden="true">$350k</span></label>
+                  <label for="layer-top">Exhaustion point <span class="limit-readout" id="top-value" aria-hidden="true">$350k</span></label>
                 </div>
                 <div class="dual-range" id="dual-range" style="--attach-pct: 7.69%; --limit-pct: 33.33%">
                   <div class="dual-range-track" aria-hidden="true"></div>
@@ -367,9 +374,15 @@
                 </div>
                 <div class="range-ends">
                   <button type="button" class="tick-btn" data-limit-jump="25000" aria-label="Set attachment point to $25,000" disabled>$25k</button>
-                  <span class="layer-shorthand">Layer <span id="layer-shorthand">$250k xs $100k</span></span>
-                  <button type="button" class="tick-btn" data-limit-jump="1000000" aria-label="Set coverage limit to $1,000,000" disabled>$1M</button>
+                  <span class="layer-shorthand">Cover <span id="layer-shorthand">$250k above $100k</span></span>
+                  <button type="button" class="tick-btn" data-limit-jump="1000000" aria-label="Set exhaustion point to $1,000,000" disabled>$1M</button>
                 </div>
+                <div class="amounts">
+                  <label>Attach ($k) <input type="number" id="attach-input" aria-describedby="amount-error" value="100" min="25" max="975" step="25" inputmode="numeric" disabled></label>
+                  <label>Top ($k) <input type="number" id="top-input" aria-describedby="amount-error" value="350" min="50" max="1000" step="25" inputmode="numeric" disabled></label>
+                  <label><input type="checkbox" id="width-lock" disabled> Lock width</label>
+                </div>
+                <p id="amount-error" class="notice" role="status"></p>
               </div>
 
               <div class="control-group severity-group">
@@ -398,30 +411,38 @@
                     <span class="control-label" id="tail-label">Lognormal tail (σ)</span>
                     <span class="tail-sigma" id="tail-sigma">Moderate</span>
                   </div>
-                  <div class="segmented compact" role="group" aria-labelledby="tail-label">
+                  <div class="tail-options">
+                    <div class="tail-directions" aria-hidden="true"><span>Lighter</span><span>Moderate</span><span>Heavier</span></div>
+                    <div class="segmented compact" role="group" aria-labelledby="tail-label">
                     <button type="button" data-tail="0" aria-pressed="false" title="Lighter Lognormal tail (σ = 0.55)" aria-label="Lighter tail, sigma 0.55" disabled>0.55</button>
                     <button type="button" data-tail="1" aria-pressed="true" title="Moderate Lognormal tail (σ = 1.00)" aria-label="Moderate tail, sigma 1.00" disabled>1.00</button>
                     <button type="button" data-tail="2" aria-pressed="false" title="Heavier Lognormal tail (σ = 1.55)" aria-label="Heavier tail, sigma 1.55" disabled>1.55</button>
+                    </div>
                   </div>
                 </div>
               </div>
             </div>
 
+            <p class="finding" id="layer-story">About 31 in 100 synthetic claims reach the layer and about 4 exhaust it.</p>
             <dl class="kpi-strip" aria-label="Key results">
               <div class="kpi-tile is-accent">
-                <dt><span class="kpi-title">ILF <span class="info-tip is-left" tabindex="0" role="note" aria-label="Increased Limits Factor: expected loss capped at coverage limit divided by expected loss capped at attachment, L(b) / L(a)." data-tip="Increased Limits Factor: L(b) / L(a), expected loss capped at coverage limit relative to attachment.">?</span></span> <span id="ilf-sub">$350k / $100k</span></dt>
+                <dt><span class="kpi-title"><span id="ilf-label">Loss-only ILF</span> <button type="button" class="info-tip" aria-haspopup="dialog" aria-label="Loss-only ILF" data-tip="The increased limits factor divides expected loss capped at the top by expected loss capped at attachment. It excludes expenses and risk loads.">?</button></span>
+                  <span id="ilf-sub">$350k vs. $100k base</span></dt>
                 <dd id="ilf">1.48×</dd>
               </div>
               <div class="kpi-tile">
-                <dt><span class="kpi-title">Expected excess loss <span class="info-tip" tabindex="0" role="note" aria-label="Expected layer payment per ground-up claim: L(b) minus L(a)." data-tip="Expected layer payment per ground-up claim: L(b) − L(a).">?</span></span> <span>Per claim</span></dt>
+                <dt><span class="kpi-title"><span id="expected-label">Loss per claim</span> <button type="button" class="info-tip" aria-haspopup="dialog" aria-label="Loss per claim" data-tip="Average payment over all claims, including those below attachment.">?</button></span>
+                  <span id="expected-sub">All claims</span></dt>
                 <dd id="loss-excess-key">$29,650</dd>
               </div>
               <div class="kpi-tile">
-                <dt><span class="kpi-title">% of layer limit <span class="info-tip" tabindex="0" role="note" aria-label="Expected excess loss per claim divided by layer width: (L(b) minus L(a)) / (b minus a)." data-tip="Expected excess loss per claim divided by layer width: (L(b) − L(a)) / (b − a).">?</span></span> <span id="burn-sub">$250k width</span></dt>
+                <dt><span class="kpi-title"><span id="burn-label">Mean limit used</span> <button type="button" class="info-tip" aria-haspopup="dialog" aria-label="Mean limit used" data-tip="Expected layer loss divided by the maximum layer payment. This is a per-claim ratio.">?</button></span>
+                  <span id="burn-sub">$250k of cover</span></dt>
                 <dd id="layer-rate">11.9%</dd>
               </div>
               <div class="kpi-tile">
-                <dt><span class="kpi-title">Avg. layer payout <span class="info-tip is-right" tabindex="0" role="note" aria-label="Expected layer payment conditional on a claim exceeding attachment: E[min(X minus a, b minus a) given X > a]." data-tip="Expected layer payment given a claim exceeds attachment: E[min(X − a, b − a) | X > a].">?</span></span> <span id="avg-hit-sub">Given X&gt;$100k</span></dt>
+                <dt><span class="kpi-title"><span id="avg-hit-label">Mean payout</span> <button type="button" class="info-tip" aria-haspopup="dialog" aria-label="Mean payout" data-tip="Mean payment conditional on the claim exceeding attachment.">?</button></span>
+                  <span id="avg-hit-sub">Above $100k</span></dt>
                 <dd id="avg-hit">$96,100</dd>
               </div>
             </dl>
@@ -431,11 +452,12 @@
                 <div class="chart-panel-head">
                   <div class="chart-head-left">
                     <span class="mono-label" id="chart-title-label">ILF Curve · $100k Base</span>
-                    <span class="chart-scrub-hint">Drag handles on plot</span>
+                    <span class="chart-scrub-hint">Drag either point</span>
                   </div>
                   <div class="segmented compact" role="group" aria-label="Chart view">
                     <button type="button" data-chart-view="ilf" aria-pressed="true" disabled>ILF</button>
-                    <button type="button" data-chart-view="pdf" aria-pressed="false" disabled>PDF</button>
+                    <button type="button" data-chart-view="pdf" aria-pressed="false" disabled>Density</button>
+                    <button type="button" data-chart-view="survival" aria-pressed="false" disabled>Survival</button>
                   </div>
                 </div>
                 <svg id="severity-chart" class="severity-chart" viewBox="0 0 540 206" role="img" aria-labelledby="chart-title" aria-describedby="chart-description">
@@ -476,6 +498,8 @@
                   <text class="chart-text is-attachment" x="87.0" y="14" text-anchor="middle">$100k</text>
                   <text class="chart-text is-active" x="194.5" y="14" text-anchor="middle">$350k · 1.48×</text>
                 </svg>
+                <div class="curve-key" id="curve-key"></div>
+                <p id="plot-note" class="plot-note"></p>
               </div>
 
               <div class="ledger-panel">
@@ -485,7 +509,7 @@
                       <th scope="col">Layer</th>
                       <th scope="col" class="num">Expected</th>
                       <th scope="col" class="num">Share</th>
-                      <th scope="col" class="num"><span class="info-tip is-right" tabindex="0" role="note" aria-label="Probability a claim exceeds the attachment for the excess row, or the coverage limit for the above-limit row." data-tip="Probability a claim exceeds the attachment (excess row) or coverage limit (above-limit row).">?</span> P(Exceed)</th>
+                      <th scope="col" class="num">Reach</th>
                     </tr>
                   </thead>
                   <tbody>
@@ -496,13 +520,13 @@
                       <td class="num muted">—</td>
                     </tr>
                     <tr data-layer-row="excess">
-                      <td><span class="layer-name"><i class="swatch sw-excess"></i>Excess Layer</span><span class="layer-range" id="excess-range">$100k–$350k</span></td>
+                      <td><span class="layer-name"><i class="swatch sw-excess"></i>Excess</span><span class="layer-range" id="excess-range">$100k–$350k</span></td>
                       <td class="num strong" id="loss-excess">$29,650</td>
                       <td class="num" id="pct-excess">29.7%</td>
                       <td class="num" id="pierce-att">30.9%</td>
                     </tr>
                     <tr data-layer-row="above">
-                      <td><span class="layer-name"><i class="swatch sw-above"></i>Above Limit</span><span class="layer-range" id="above-range">&gt;$350k</span></td>
+                      <td><span class="layer-name"><i class="swatch sw-above"></i>Above top</span><span class="layer-range" id="above-range">&gt;$350k</span></td>
                       <td class="num" id="loss-above">$8,642</td>
                       <td class="num" id="pct-above">8.6%</td>
                       <td class="num" id="pierce-top">4.0%</td>
@@ -510,17 +534,18 @@
                   </tbody>
                 </table>
 
-                <div class="share-bar" role="presentation">
-                  <div class="share-seg seg-primary" id="bar-primary" data-layer-seg="primary" style="width: 61.71%">62%</div>
-                  <div class="share-seg seg-excess" id="bar-excess" data-layer-seg="excess" style="width: 29.65%">30%</div>
-                  <div class="share-seg seg-above" id="bar-above" data-layer-seg="above" style="width: 8.64%">9%</div>
+                <p class="bar-caption">Share of expected loss dollars</p>
+                <div class="share-bar" aria-hidden="true">
+                  <div class="share-seg seg-primary" id="bar-primary" data-layer-seg="primary" style="width: 61.71%"></div>
+                  <div class="share-seg seg-excess" id="bar-excess" data-layer-seg="excess" style="width: 29.65%"></div>
+                  <div class="share-seg seg-above" id="bar-above" data-layer-seg="above" style="width: 8.64%"></div>
                 </div>
-                <p class="simulation-check" id="mc-verify" title="65,536-draw fixed-seed Rust MC: Primary $61,650, Excess $29,747 (+$96 finite-sample MC error vs. closed-form)">
-                  Simulated excess <strong id="sim-check">$29,747</strong> · <span id="sim-delta">+0.3% MC error vs. closed-form</span>
-                </p>
+                <p class="simulation-check" id="mc-verify">Simulated <strong id="sim-check">$29,747</strong> · <span id="sim-delta">+0.3% vs. formula</span></p>
               </div>
             </div>
 
+            <p class="interpretation" id="layer-compare"></p>
+            <p class="print-scenario"></p>
             <p class="sr-only" id="results-summary" role="status" aria-live="polite"></p>
           </div>
 
@@ -529,46 +554,50 @@
               <summary id="method-toggle">Model assumptions &amp; formulas</summary>
               <div class="method-grid">
                 <div class="method-col">
-                  <h3>Severity &amp; Limited Expected Loss</h3>
+                  <h3 id="severity-title">Lognormal loss</h3>
+                  <p class="method-note" id="splice-note" hidden></p>
+                  <div id="lognormal-math">
                   <div class="method-formulas">
                     <p class="method-formula">L(<var>x</var>) = E[<var>X</var>]Φ(<var>z</var> &minus; σ) + <var>x</var>Φ(&minus;<var>z</var>)</p>
                     <p class="method-formula is-sub"><var>z</var> = (ln <var>x</var> &minus; μ) / σ, &nbsp; μ = ln(100k) &minus; σ²/2</p>
                   </div>
-                  <p class="method-note">Fixed $100k ground-up mean across tails; normal CDF via Abramowitz &amp; Stegun (26.2.17).</p>
+                  <p class="method-note">Fixed $100k ground-up mean across tails; normal CDF via Abramowitz &amp; Stegun (26.2.17).</p></div>
                 </div>
                 <div class="method-col">
-                  <h3>Layer Mechanics &amp; ILF</h3>
+                  <h3>Increased limits factor (ILF)</h3>
                   <div class="method-formulas">
                     <p class="method-formula">ILF = L(<var>b</var>) / L(<var>a</var>), &nbsp; Excess = L(<var>b</var>) &minus; L(<var>a</var>)</p>
                     <p class="method-formula is-sub">E[Layer | <var>X</var> &gt; <var>a</var>] = (L(<var>b</var>) &minus; L(<var>a</var>)) / P(<var>X</var> &gt; <var>a</var>)</p>
                   </div>
-                  <p class="method-note">Attachment <var>a</var> sets the ILF base; coverage limit <var>b</var> defines layer width <var>b</var> &minus; <var>a</var>.</p>
+                  <p class="method-note">Attachment <var>a</var> sets the ILF base; exhaustion point <var>b</var> defines layer width <var>b</var> &minus; <var>a</var>.</p>
                 </div>
                 <div class="method-col">
                   <h3>Monte Carlo Verification</h3>
                   <div class="method-formulas">
                     <p class="method-formula"><var>N</var> = 65,536 draws · seed 2026</p>
-                    <p class="method-formula is-sub">MC error ~ O(1 / √<var>N</var>)</p>
+                    <p class="method-formula is-sub">SE = sample SD of payments / √<var>N</var></p>
                   </div>
-                  <p class="method-note">Fixed-seed Rust/WASM cross-check; finite-sample error scales as 1/√<var>N</var> and widens at high attachments or heavier tails.</p>
+                  <p class="method-note">The standard error uses all simulated payments, including zeros. Fixed draws let you repeat the comparison. Below 30 observed or expected hits we flag sparse samples and omit relative errors.</p><p class="method-note" id="mc-details"></p>
                 </div>
               </div>
+              <p class="method-note" id="layer-math"></p>
+              <div id="curve-data"></div>
               <p class="method-footnote">Synthetic model · excludes client data, ALAE, and treaty terms.</p>
             </details>
             <div class="lab-meta-links">
               <a class="text-link" href="https://github.com/SinisterRob/SinisterRob.github.io/blob/main/src/excess_layers.rs" target="_blank" rel="noopener noreferrer" data-track="rust-source">Rust model source ↗</a>
-              <a class="text-link" href="https://digital.casact.org/issue/may-june-2026/#increased-limit-factors-a-modified-riebesell-form" target="_blank" rel="noopener noreferrer" data-track="cas-actuarial-review">Actuarial Review ↗</a>
+              <a class="text-link" href="https://digital.casact.org/issue/may-june-2026/#increased-limit-factors-a-modified-riebesell-form" target="_blank" rel="noopener noreferrer" data-track="cas-actuarial-review">Related reading · Modified Riebesell factors ↗</a>
             </div>
           </div>
         </article>
             </div>
           </div>
 
-          <div class="lab-slide" id="slide-reserving" role="tabpanel" aria-labelledby="tab-reserving" data-slide-index="1">
+          <div class="lab-slide" id="slide-reserving" hidden role="tabpanel" aria-labelledby="tab-reserving" data-slide-index="1">
             <div class="wrap">
               <div class="lab-heading">
-                <h2 id="reserving-title" class="lab-title-display">Loss Reserving &amp; Mack Variability Simulator</h2>
-                <p class="lab-subtitle">Compare Chain Ladder, Bornhuetter–Ferguson, and Cape Cod reserves with Mack standard errors on published triangles.</p>
+                <h2 id="reserving-title" class="lab-title-display">Loss reserving</h2>
+                <p class="lab-subtitle">How much loss is still to come? Compare chain ladder, Bornhuetter–Ferguson (BF) and Cape Cod on published triangles.</p>
               </div>
 
               <article class="lab-shell" id="reserving-lab">
@@ -576,6 +605,7 @@
                 <noscript><p class="model-status">Showing Mack (1993) RAA baseline ($52.1M IBNR, $26.9M Mack SE). Enable JavaScript to run the interactive WebAssembly reserving kernels.</p></noscript>
 
                 <div class="calculator" id="reserving-calculator">
+                  <p class="mini" id="reserve-mini">IBNR · $52.1M</p>
                   <div class="lab-controls-bar is-reserving-bar">
                     <div class="control-group preset-group">
                       <span class="control-label" id="res-dataset-label">Benchmark triangle</span>
@@ -597,7 +627,7 @@
                       </div>
                       <div class="range-ends">
                         <button type="button" class="tick-btn" data-tail-jump="1.00" aria-label="Set tail factor to 1.00" disabled>1.00×</button>
-                        <span class="layer-shorthand" id="res-triangle-meta">10×10 triangle · Vol-wtd LDFs</span>
+                        <span class="layer-shorthand" id="res-triangle-meta">10 × 10 triangle</span>
                         <button type="button" class="tick-btn" data-tail-jump="1.20" aria-label="Set tail factor to 1.20" disabled>1.20×</button>
                       </div>
                     </div>
@@ -609,7 +639,7 @@
                         <span class="res-elr-inline" id="res-elr-wrap" hidden>
                           <label class="res-elr-label" for="res-elr-input">ELR</label>
                           <span class="res-elr-field">
-                            <input id="res-elr-input" class="res-elr-input" type="number" min="1" max="250" step="any" value="72" inputmode="decimal" title="A priori expected loss ratio (all accident years)" aria-label="Bornhuetter–Ferguson a priori expected loss ratio percent for all accident years" disabled>
+                            <input id="res-elr-input" class="res-elr-input" type="number" min="1" max="250" step="0.1" aria-describedby="elr-error" value="72" inputmode="decimal" title="A priori expected loss ratio (all accident years)" aria-label="Bornhuetter–Ferguson a priori expected loss ratio percent for all accident years" disabled>
                             <span class="res-elr-unit" aria-hidden="true">%</span>
                           </span>
                         </span>
@@ -622,31 +652,37 @@
                     </div>
                   </div>
 
+                  <p class="notice" id="elr-error" role="status"></p>
+                  <p class="finding" id="reserve-story">RAA · Incurred loss in $000s. The reserve measures future development on reported losses.</p>
                   <dl class="kpi-strip" aria-label="Reserving key results">
-                    <div class="kpi-tile is-accent">
-                      <dt><span class="kpi-title">Total IBNR reserve <span class="info-tip is-left" tabindex="0" role="note" aria-label="Estimated unpaid incurred-but-not-reported reserve across all accident years under the selected method and tail factor." data-tip="Estimated unpaid reserve across all accident years under the selected method and tail factor.">?</span></span> <span id="res-ibnr-sub">CL · Tail 1.00×</span></dt>
-                      <dd id="res-ibnr">$52.1M</dd>
-                    </div>
-                    <div class="kpi-tile">
-                      <dt><span class="kpi-title">Total ultimate <span class="info-tip" tabindex="0" role="note" aria-label="Sum of reported-to-date loss plus estimated IBNR across all accident years." data-tip="Reported-to-date loss plus estimated IBNR across all accident years.">?</span></span> <span>Reported + IBNR</span></dt>
-                      <dd id="res-ultimate">$213.1M</dd>
-                    </div>
-                    <div class="kpi-tile">
-                      <dt><span class="kpi-title">Mack std. error <span class="info-tip" tabindex="0" role="note" aria-label="Distribution-free Chain Ladder prediction standard error combining process and parameter variance (Mack 1993)." data-tip="Distribution-free prediction standard error combining process and parameter variance (Mack 1993).">?</span></span> <span id="res-se-sub">CV 51.6%</span></dt>
-                      <dd id="res-se">$26.9M</dd>
-                    </div>
-                    <div class="kpi-tile">
-                      <dt><span class="kpi-title">Unreported share <span class="info-tip is-right" tabindex="0" role="note" aria-label="Proportion of total estimated ultimate loss still unpaid: Total IBNR divided by Total Ultimate." data-tip="Share of total estimated ultimate loss still unpaid: Total IBNR / Total Ultimate.">?</span></span> <span>IBNR / Ultimate</span></dt>
-                      <dd id="res-unreported">24.5%</dd>
-                    </div>
-                  </dl>
+              <div class="kpi-tile is-accent">
+                <dt><span class="kpi-title"><span id="reserve-label">IBNR</span> <button type="button" class="info-tip" aria-haspopup="dialog" aria-label="IBNR" data-tip="Estimated ultimate less reported incurred loss, including development on known claims.">?</button></span>
+                  <span id="reserve-sub">CL · Tail 1.00×</span></dt>
+                <dd id="res-ibnr">$52.1M</dd>
+              </div>
+              <div class="kpi-tile">
+                <dt><span class="kpi-title"><span id="ultimate-label">Ultimate loss</span> <button type="button" class="info-tip" aria-haspopup="dialog" aria-label="Ultimate loss" data-tip="Estimated loss after development.">?</button></span>
+                  <span id="ultimate-sub">Reported + IBNR</span></dt>
+                <dd id="res-ultimate">$213.1M</dd>
+              </div>
+              <div class="kpi-tile">
+                <dt><span class="kpi-title"><span id="risk-label">Mack prediction SE</span> <button type="button" class="info-tip" aria-haspopup="dialog" aria-label="Mack prediction SE" data-tip="Chain-ladder prediction error, combining process and parameter risk at a fixed tail.">?</button></span>
+                  <span id="risk-sub">CV 51.6%</span></dt>
+                <dd id="res-se">$26.9M</dd>
+              </div>
+              <div class="kpi-tile">
+                <dt><span class="kpi-title"><span id="remaining-label">Unreported share</span> <button type="button" class="info-tip" aria-haspopup="dialog" aria-label="Unreported share" data-tip="Remaining incurred development as a fraction of ultimate loss.">?</button></span>
+                  <span id="remaining-sub">IBNR / ultimate</span></dt>
+                <dd id="res-unreported">24.5%</dd>
+              </div>
+            </dl>
 
                   <div class="lab-visual-grid">
                     <div class="chart-panel">
                       <div class="chart-panel-head">
                         <div class="chart-head-left">
                           <span class="mono-label" id="res-chart-label">Ultimate by AY · RAA</span>
-                          <span class="chart-scrub-hint" id="res-chart-hint"></span>
+                          <span class="chart-note" id="res-chart-hint"></span>
                         </div>
                         <div class="segmented compact" role="group" aria-label="Reserving chart view">
                           <button type="button" data-res-view="ultimate" aria-pressed="true" disabled>Ultimate</button>
@@ -657,20 +693,21 @@
                         <title id="res-chart-title">Estimated ultimate loss and Mack standard error by accident year</title>
                         <desc id="res-chart-desc">Stacked bars showing reported-to-date loss and estimated IBNR reserve with Mack standard error intervals across 10 accident years.</desc>
                       </svg>
+                      <p class="plot-note" id="res-plot-note"></p>
                     </div>
 
                     <div class="ledger-panel">
                       <div class="ledger-panel-head">
-                        <span class="mono-label">Projected Cash Flow</span>
-                        <span class="chart-scrub-hint" id="res-cf-basis">Incurred emergence · linear 6m</span>
+                        <span class="mono-label" id="runoff-title">Incurred emergence</span>
+                        <span class="chart-note" id="res-cf-basis">Annual change split evenly over two half-years</span>
                       </div>
-                      <table class="layer-table cf-table" aria-label="Projected 6, 12, and 18 month reserve cash flow">
+                      <table class="layer-table cf-table" aria-label="Projected incurred development by period">
                         <thead>
                           <tr>
                             <th scope="col">Horizon</th>
                             <th scope="col" class="num">Period</th>
                             <th scope="col" class="num">Cumul.</th>
-                            <th scope="col" class="num">% IBNR</th>
+                            <th scope="col" class="num">Cum. %</th>
                           </tr>
                         </thead>
                         <tbody>
@@ -701,22 +738,30 @@
                         </tbody>
                       </table>
 
-                      <div class="share-bar" role="presentation">
+                      <p class="bar-caption">Share in each period · rounded</p>
+                      <div class="share-bar" aria-hidden="true">
                         <div class="share-seg seg-cf-1" id="res-bar-m6" data-res-seg="m6" style="width: 16.8%">17%</div>
                         <div class="share-seg seg-cf-2" id="res-bar-m12" data-res-seg="m12" style="width: 16.8%">17%</div>
                         <div class="share-seg seg-cf-3" id="res-bar-m18" data-res-seg="m18" style="width: 12.5%">13%</div>
                         <div class="share-seg seg-cf-4" id="res-bar-m18p" data-res-seg="m18p" style="width: 53.9%">54%</div>
                       </div>
-                      <p class="simulation-check" id="res-meta-check">
-                        Cape Cod implied ELR <strong id="res-cc-elr">71.5%</strong> · <span id="res-kernel-tag">reserving-kernels WASM</span>
-                      </p>
+                      <p class="plot-note" id="runoff-key">0–6 mo 16.8% · 6–12 mo 16.8% · 12–18 mo 12.5% · 18+ mo 53.9%</p>
+                      <p class="simulation-check" id="res-meta-check">Incurred changes include case reserve revisions.</p>
                     </div>
                   </div>
 
+                  <p class="interpretation" id="reserve-compare"></p>
+                  <p class="print-scenario"></p>
                   <p class="sr-only" id="res-results-summary" role="status" aria-live="polite"></p>
                 </div>
 
                 <div class="lab-footer">
+                  <details class="method-drawer" id="res-audit" hidden>
+                    <summary>Check the calculation by accident year</summary>
+                    <p id="res-worked" class="method-note"></p>
+                    <p id="premium-note" class="method-note"></p>
+                    <div id="res-tables"></div>
+                  </details>
                   <details class="method-drawer" id="reserving-method-drawer">
                     <summary id="reserving-method-toggle">Reserving methods &amp; benchmark datasets</summary>
                     <div class="method-grid">
@@ -725,14 +770,14 @@
                         <div class="method-formulas">
                           <p class="method-formula"><var>f</var><sub><var>j</var></sub> = Σ <var>C</var><sub><var>i</var>,<var>j</var>+1</sub> / Σ <var>C</var><sub><var>i</var>,<var>j</var></sub></p>
                         </div>
-                        <p class="method-note">Volume-weighted LDFs project each origin to ultimate; Mack’s distribution-free variance separates process and parameter risk.</p>
+                        <p class="method-note">Volume-weighted LDFs project each origin to ultimate; Mack’s prediction error applies only to chain ladder. The selected tail is fixed. Its selection uncertainty is excluded.</p>
                       </div>
                       <div class="method-col">
                         <h3>BF, Cape Cod &amp; Runoff</h3>
                         <div class="method-formulas">
                           <p class="method-formula">IBNR<sub>BF</sub> = ELR · <var>E</var> · (1 &minus; 1/CDF)</p>
                         </div>
-                        <p class="method-note">Cape Cod derives ELR from used-up exposure <span class="nowrap">(<var>E</var> / CDF)</span>. Cash flow steps along 1/CDF with linear 6-month interpolation; tail beyond 120m groups into 18+ mo.</p>
+                        <p class="method-note">Cape Cod derives ELR from used-up exposure <span class="nowrap">(<var>E</var> / CDF)</span>. Remaining development follows 1/CDF with linear interpolation. All development after month 18 of the projection, including the tail, goes in the last bucket.</p>
                       </div>
                       <div class="method-col">
                         <h3>Benchmarks &amp; WASM Kernel</h3>
@@ -742,9 +787,11 @@
                         <p class="method-note">Published 10×10 triangles (Mack 1993, Taylor–Ashe, Friedland 2010), computed client-side via zero-dependency reserving_kernels.wasm.</p>
                       </div>
                     </div>
-                    <p class="method-footnote">Illustrative exposure vectors scaled to mature volume on RAA and GenIns for BF/Cape Cod comparisons.</p>
+                    <p class="method-footnote">RAA and GenIns use illustrative earned premiums. BF applies one selected expected loss ratio (ELR) to every year. Cape Cod estimates the ELR from observed losses and used-up premium. Published data are historical examples.</p>
                   </details>
                   <div class="lab-meta-links">
+                    <a class="text-link" href="https://github.com/SinisterRob/reserving-kernels/blob/main/docs/examples/mack-chain-ladder-raa.md">Worked RAA example ↗</a>
+                    <a class="text-link" href="https://www.casact.org/sites/default/files/2021-03/5_Friedland.pdf#page=148">US Auto premiums ↗</a>
                     <a class="text-link" href="https://github.com/SinisterRob/reserving-kernels" target="_blank" rel="noopener noreferrer" data-track="reserving-kernels">reserving-kernels ↗</a>
                     <a class="text-link" href="https://github.com/SinisterRob/reserving-kernels/blob/main/docs/SOURCES.md" target="_blank" rel="noopener noreferrer" data-track="reserving-sources">Equation traceability ↗</a>
                   </div>
@@ -754,11 +801,6 @@
           </div>
         </div>
 
-        <button type="button" class="lab-side-arrow is-next" id="lab-next" aria-label="Next simulator: Loss Reserving & Mack Variability" title="Loss Reserving & Mack Variability Simulator">
-          <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-            <path d="M9 18l6-6-6-6"/>
-          </svg>
-        </button>
       </div>
     </section>
 
@@ -772,18 +814,16 @@
 
         <div class="editorial-columns three-up">
           <article class="ed-col">
-            <h3>Commercial Liability Pricing &amp; Excel XLLs</h3>
-            <p>Led the redesign and technical architecture of commercial liability and renewal pricing models—pairing Excel, VBA, and Power Query with compiled native <code>.xll</code> extensions so actuaries get native speed inside the workbooks they already trust.</p>
+            <h3>What drives a renewal?</h3>
+            <p>I build commercial liability pricing models that let actuaries trace a change in price back to its assumptions. I use Power Query, VBA and compiled Excel add-ins so teams can keep working in familiar spreadsheets.</p>
           </article>
-
           <article class="ed-col">
-            <h3>Primary &amp; Excess Reserving, ILFs &amp; Simulation</h3>
-            <p>Combine primary and excess loss reserving across Arius and @RISK with deterministic Rust Monte Carlo engines—separating claim frequency, severity tails, and retentions for Auto/GL Increased Limit Factors and multi-layer excess structures.</p>
+            <h3>How much loss could still emerge?</h3>
+            <p>I prepare primary and excess reserve studies for captives and self-insured groups. I walk boards through the loss experience, the development assumptions and the effect of a different selection.</p>
           </article>
-
           <article class="ed-col">
-            <h3>Economic Capital &amp; Rating Frameworks</h3>
-            <p>Experience maintaining quarterly internal economic capital models, evaluating S&amp;P Risk-Based Capital Adequacy and Fitch frameworks for ROE and rating risk, and pricing casualty excess-of-loss treaties in MetaRisk and R.</p>
+            <h3>How much risk should we retain?</h3>
+            <p>I compare retentions and reinsurance layers using severity models and simulation. My capital work has included casualty treaties, return on equity and the S&amp;P and Fitch rating frameworks.</p>
           </article>
         </div>
         <p class="capability-note">Additional development tools include Python, TypeScript, and C#.</p>
@@ -815,9 +855,9 @@
               </div>
               <p class="organization">Edgewater Actuarial Insights, LLC</p>
               <ul class="impact-list">
-                <li>Lead actuarial oversight across <strong>Cayman-domiciled member-owned group captives</strong>, directing actuarial staff across reserving, renewal pricing, new-business pricing, and NCCI Excess Loss Factor benchmarking.</li>
-                <li>Present reserve studies, renewal projections, and custom model-driven diagnostics directly to captive boards, executives, captive managers, and auditors.</li>
-                <li>Led renewal pricing model architecture (Excel, VBA, Power Query, compiled <code>.xll</code> add-ins) and engineered a <strong>Rust-based Monte Carlo ILF simulation engine</strong> for Auto and General Liability.</li>
+                <li>I present <strong>reserve studies and renewal projections</strong> to captive boards, executives, managers and auditors.</li>
+                <li>I direct actuarial work for Cayman-domiciled, member-owned group captives across reserving, renewal and new-business pricing, and NCCI benchmarking.</li>
+                <li>I led the design of renewal pricing workbooks and built a Rust simulation engine for auto and general liability increased limits factors.</li>
               </ul>
             </div>
           </li>
@@ -836,8 +876,8 @@
               </div>
               <p class="organization">Oliver Wyman Actuarial Consulting</p>
               <ul class="impact-list">
-                <li>Estimated <strong>unpaid loss and ALAE reserves</strong> for captive and self-insured clients, owning client communication from kickoff through final executive presentation.</li>
-                <li>Delivered custom loss-analytics views to help clients diagnose and mitigate loss drivers; served as <strong>Values Ambassador</strong> for the Central Zone.</li>
+                <li>I estimated <strong>unpaid losses and allocated loss adjustment expenses</strong> for captives and self-insured clients. I led client discussions from kickoff through the final presentation.</li>
+                <li>I built loss analyses to help clients identify which claims and exposures were driving their results.</li>
               </ul>
             </div>
           </li>
@@ -856,9 +896,9 @@
               </div>
               <p class="organization">Tokio Marine HCC</p>
               <ul class="impact-list">
-                <li>Led analysis of proposed changes to the <strong>S&amp;P Risk-Based Capital Adequacy Model</strong>; maintained the internal economic capital model through quarterly production cycles and evaluated S&amp;P and Fitch capital impacts.</li>
-                <li>Supported casualty XOL reinsurance pricing in <strong>MetaRisk and R</strong>, and built an R-backed <strong>Maximum Foreseeable Loss web application</strong> for event cancellation exposure management and treaty authority compliance.</li>
-                <li>Conducted quarterly reserving for Aviation and Trade Credit lines, building a Trade Credit default model that improved IBNR estimates.</li>
+                <li>I led the analysis of proposed changes to the <strong>S&amp;P Risk-Based Capital Adequacy Model</strong> and maintained the internal economic capital model through quarterly production cycles.</li>
+                <li>For event cancellation coverage, I built an R web application to compare maximum foreseeable loss with treaty authority. The application helped the team check whether an exposure fit within the available authority.</li>
+                <li>I supported casualty excess-of-loss pricing in MetaRisk and R, reserved aviation and trade credit business, and built a trade credit default model to inform IBNR estimates.</li>
               </ul>
             </div>
           </li>
@@ -875,22 +915,20 @@
           <a class="text-link" href="https://github.com/SinisterRob" target="_blank" rel="noopener noreferrer" data-track="github-interests">GitHub profile ↗</a>
         </div>
 
-        <div class="card-grid three-up">
+        <div class="research-pair">
           <article class="interest-card">
-            <h3>Reserving &amp; Pricing Kernels</h3>
-            <p>Pure-Rust P&amp;C libraries grounded in CAS/ASTIN literature—<a class="text-link" href="https://github.com/SinisterRob/reserving-kernels" target="_blank" rel="noopener noreferrer" data-track="reserving-kernels">reserving-kernels ↗</a> (chain-ladder, BF/Cape Cod, Mack SE, Merz–Wüthrich CDR, ODP bootstrap, capital allocation) and <a class="text-link" href="https://github.com/SinisterRob/pricing-kernels" target="_blank" rel="noopener noreferrer" data-track="pricing-kernels">pricing-kernels ↗</a> (IRLS GLMs, Bühlmann–Straub credibility, NCCI/ISO experience &amp; retro rating, ILFs, MBBEFD reinsurance, Panjer/FFT aggregates).</p>
+            <h3>Reproducing a reserve</h3>
+            <p>On the RAA triangle, chain ladder gives a $52.1M reserve and Mack’s prediction standard error is $26.9M. The worked example traces both figures back to the same development factors.</p>
+            <a class="text-link" href="https://github.com/SinisterRob/reserving-kernels/blob/main/docs/examples/mack-chain-ladder-raa.md">Follow the RAA calculation ↗</a>
           </article>
-
           <article class="interest-card">
-            <h3>Portfolio &amp; Risk Systems</h3>
-            <p>Independent study in portfolio optimization, tail-risk measures such as CVaR, and asset-liability modeling.</p>
-          </article>
-
-          <article class="interest-card">
-            <h3>Bayesian Modeling &amp; Calibration</h3>
-            <p>Hierarchical credibility, empirical Bayes shrinkage, and proper-scoring calibration (CRPS, log score, PIT) for validating small-sample loss forecasts and reserve distributions.</p>
+            <h3>Pricing a finite layer</h3>
+            <p>A heavier tail can lower the expected payment on a capped layer when the mean stays fixed. Try the three Pareto tails with the same Gamma body and compare where the losses fall.</p>
+            <a class="text-link" href="https://github.com/SinisterRob/pricing-kernels">Explore the pricing library ↗</a>
           </article>
         </div>
+        <h3 class="study-title">Questions I’m exploring</h3>
+        <p class="study">How can we tell if forecasts for a small book are too narrow? I study Bayesian credibility, calibration with probability integral transforms, and forecast scoring with CRPS and log scores. I also study how portfolio tail risk changes when assets and liabilities move together.</p>
       </div>
     </section>
 
@@ -906,7 +944,7 @@
           <article class="cred-item">
             <h3>Fellow of the Casualty Actuarial Society</h3>
             <p class="organization">FCAS (2022) · ACAS (2021)</p>
-            <p>Actuarial experience since 2018 across captive insurance, commercial P&amp;C pricing and reserving (WC, AL, GL, Aviation, Trade Credit), casualty reinsurance, and economic capital modeling (reserve &amp; underwriting risk for specialty P&amp;C and a workers’ compensation state fund, plus S&amp;P/Fitch frameworks).</p>
+            <p>I’ve worked in property and casualty insurance since 2018, from specialty underwriting and reinsurance to captive consulting.</p>
           </article>
 
           <article class="cred-item">
@@ -921,8 +959,8 @@
 
           <article class="cred-item">
             <h3>CAS Student Central</h3>
-            <p class="organization">Summer Program Mentor · University Liaison (2022–2023)</p>
-            <p>Five-plus years mentoring aspiring P&amp;C actuaries through reserving, pricing, predictive analytics, and executive communication of technical findings.</p>
+            <p class="organization">Summer Program Mentor since 2020<br>University Liaison, 2022–2023</p>
+            <p>I mentor aspiring actuaries in reserving, pricing and predictive analytics. Part of that work is practicing how to explain technical findings to an executive audience.</p>
           </article>
         </div>
       </div>
@@ -934,7 +972,7 @@
       <div class="footer-inner">
         <div class="footer-copy">
           <h2>Let’s talk actuarial modeling or captive strategy</h2>
-          <p class="footer-meta">Robert Jurgens, FCAS · Chicago, Illinois · Open to actuarial consulting, technical modeling &amp; CAS mentoring.</p>
+          <p class="footer-meta">Chicago, Illinois · Tell me about a renewal decision, a modeling question or a mentoring interest. Please leave out confidential information.</p>
         </div>
         <div class="footer-links">
           <a class="button primary" href="mailto:robertdjurgens@gmail.com" data-contact="mailto">robertdjurgens@gmail.com</a>
@@ -950,8 +988,9 @@
         </div>
       </div>
 
+      <p id="copy-status" role="status"></p>
       <div class="footer-colophon">
-        <p class="colophon-left">Zero-dependency Rust/WASM · Static HTML &amp; CSS · <a class="colophon-link" href="llms.txt">llms.txt</a></p>
+        <p class="colophon-left">Calculations run locally in Rust/WebAssembly. This site uses Google Fonts and Umami for site and control usage. · <a class="colophon-link" href="https://sinisterrob.github.io/llms.txt">llms.txt</a></p>
         <div class="colophon-actions">
           <button type="button" class="colophon-btn" id="print-brief">Print / Save PDF</button>
           <span aria-hidden="true">·</span>
@@ -959,10 +998,18 @@
         </div>
       </div>
     </div>
-    <p class="sr-only" id="copy-status" role="status"></p>
+
   </footer>
 
   <!-- Lightweight accessible Quick Jump & Command Palette (⌘K / Ctrl+K) -->
+  <dialog id="definition" aria-labelledby="definition-title" aria-describedby="definition-text">
+    <form method="dialog">
+      <h2 id="definition-title"></h2>
+      <p id="definition-text"></p>
+      <button class="button primary" autofocus>Close</button>
+    </form>
+  </dialog>
+
   <dialog class="cmd-dialog" id="cmd-dialog" aria-labelledby="cmd-dialog-title">
     <div class="cmd-panel">
       <div class="cmd-search-row">

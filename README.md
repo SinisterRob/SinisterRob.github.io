@@ -34,8 +34,8 @@
 
 | Exhibit | Route | WASM Kernel | Models & Capabilities |
 | --- | --- | --- | --- |
-| **Excess Layer & ILF Simulator** | [`/`](https://sinisterrob.github.io/) | `excess_layers.wasm` (`15.1 KB` / `6.8 KB` gz) | Lognormal & spliced Gamma–Pareto severity tails ($100k ground-up mean), closed-form Limited Expected Values (LEV), attachment probability, ILFs, layer rate, direct-scrubbing ILF/PDF SVG charts, and a fixed-seed 65,536-draw SplitMix64 Box–Muller Monte Carlo parity check |
-| **Loss Reserving & Mack Variability Simulator** | [`/reserving/`](https://sinisterrob.github.io/reserving/) | `reserving_kernels.wasm` (`55.2 KB` / `19.6 KB` gz) | Chain Ladder, Bornhuetter–Ferguson, and Cape Cod ultimates, Mack (1993) process & parameter standard errors, 6/12/18-month projected cash-flow runoff, and development-pattern views across three published benchmark triangles (`RAA`, `GenIns`, `US Auto`) |
+| **Excess Layer & ILF Simulator** | [`/`](https://sinisterrob.github.io/) | `excess_layers.wasm` | Lognormal & spliced Gamma–Pareto severity tails ($100k ground-up mean), closed-form Limited Expected Values (LEV), attachment probability, ILFs, mean limit used per claim, ILF, density and survival charts, and a fixed-seed 65,536-draw SplitMix64 Box–Muller Monte Carlo parity check |
+| **Loss Reserving & Mack Variability Simulator** | [`/reserving/`](https://sinisterrob.github.io/reserving/) | `reserving_kernels.wasm` (`55.2 KB` / `19.6 KB` gz) | Chain Ladder, Bornhuetter–Ferguson, and Cape Cod ultimates, Mack (1993) prediction error for chain ladder, illustrative 6/12/18-month incurred emergence or payment runoff, and development-pattern views across three published benchmark triangles (`RAA`, `GenIns`, `US Auto`) |
 
 <details>
 <summary><strong>WASM exports &amp; embedded benchmark triangles</strong></summary>
@@ -47,6 +47,7 @@
 | `limited_expected_value(tail, limit)` | Closed-form Lognormal limited expected value $E[\min(X, L)]$ |
 | `expected_layer(tail, attach, limit, layer)` | Exact primary (`layer = 0`) or excess (`layer = 1`) expected layer loss |
 | `simulated_layer(tail, attach, limit, layer)` | Deterministic 65,536-draw SplitMix64 Box–Muller Monte Carlo layer check (`SEED = 2026`) |
+| `simulation_hits()`, `simulation_se()` | Hit count and estimated standard error of the sample mean from the most recent layer simulation. Read immediately after either simulation function. |
 | `exceedance_prob(tail, threshold)` | Lognormal survival / attachment probability $P(X > x)$ |
 | `severity_pdf(tail, x)` | Lognormal severity density $f(x)$ for interactive chart rendering |
 | `spliced_threshold(body, tail)` | Continuity splice point for composite Gamma body + Pareto tail |
@@ -68,10 +69,10 @@
 
 ## Why Static HTML + Rust/WASM?
 
-- **Zero runtime dependencies:** No React, bundler, CDN scripts, or backend server. Both compute kernels compile directly from pure Rust to compact `wasm32-unknown-unknown` binaries (`~26.4 KB` gzipped combined).
-- **Instant first paint with live hydration:** Both routes ship with pre-rendered baseline numbers and SVG charts, then hydrate seamlessly once WebAssembly instantiates.
-- **Deterministic numerical parity:** Fixed-seed SplitMix64 Box–Muller draws (`SEED = 2026`) and closed-form actuarial formulas produce identical results across native Rust tests and browser WASM execution.
-- **Dual-route SEO & print polish:** `scripts/generate-reserving-page.py` keeps `reserving/index.html` synchronized with `index.html` while providing dedicated canonical URLs, Open Graph metadata, JSON-LD, `llms.txt`, and a 2-page print/PDF layout.
+- Both models compute locally. Fonts and optional analytics load separately from the calculators.
+- Both routes include static baseline results. Once the modules load, try a [rare layer](https://sinisterrob.github.io/?a=975000&b=1000000&tail=0#lab) or [paid development](https://sinisterrob.github.io/reserving/?data=auto&method=bf&view=pattern#lab). Copy link preserves the selected assumptions. Reset restores the active lab.
+- A fixed seed makes the sampling check reproducible. Closed-form expected losses are the reference. The interface flags sparse simulations and suppresses unstable relative comparisons.
+- `scripts/generate-reserving-page.py` keeps the two pages synchronized with separate canonical URLs, Open Graph previews and structured data. The print brief includes the selected scenario.
 
 ## Architecture
 
@@ -82,10 +83,11 @@
 | `reserving_kernels.wasm` | Pre-built C-ABI `wasm32` module from [`reserving-kernels`](https://github.com/SinisterRob/reserving-kernels) |
 | [`index.html`](index.html), [`reserving/index.html`](reserving/index.html) | Static portfolio and dual-simulator entry points (root for ILF lab, `/reserving/` for Mack lab) |
 | [`style.css`](style.css) | Editorial light/dark design system, responsive 1440/1024/375 layouts, and 2-page print stylesheet |
-| [`excess-layers.js`](excess-layers.js), [`reserving-lab.js`](reserving-lab.js) | Vanilla JS WebAssembly bridges, interactive SVG chart scrubbing, and carousel navigation |
-| [`og-image.svg`](og-image.svg), [`og-image.png`](og-image.png) | Vector source and `1200×630` rendered Open Graph social preview card |
+| [`excess-layers.js`](excess-layers.js), [`reserving-lab.js`](reserving-lab.js) | Vanilla JS WebAssembly bridges, interactive SVG chart scrubbing, and result tables |
+| [`labs.js`](labs.js) | Keyboard tabs, scenario URLs, glossary dialogs, mobile navigation and table markup |
+| [`og-image.svg`](og-image.svg), [`og-image.png`](og-image.png) | Vector source and `1200×630` Open Graph preview, with [separate artwork for reserving](reserving/og-image.svg) |
 | [`llms.txt`](llms.txt), [`sitemap.xml`](sitemap.xml), [`robots.txt`](robots.txt) | Structured crawler metadata and LLM-readable portfolio summary |
-| [`scripts/build.sh`](scripts/build.sh) | Runs Rust unit tests, builds `excess_layers.wasm`, verifies exports, renders `og-image.png`, and syncs `reserving/index.html` |
+| [`scripts/build.sh`](scripts/build.sh) | Runs Rust unit tests, builds `excess_layers.wasm`, verifies exports, renders both previews, and syncs `reserving/index.html` |
 | [`scripts/generate-reserving-page.py`](scripts/generate-reserving-page.py) | Deterministic generator and `--check` parity verifier for `reserving/index.html` |
 | [`scripts/verify-site.py`](scripts/verify-site.py) | Static HTML/CSS/JS/Rust/WASM lint + headless Chromium Playwright E2E verification |
 
@@ -97,8 +99,9 @@ Every push and pull request runs a 3-job GitHub Actions workflow ([`.github/work
 2. **Browser Appearance & WASM E2E (`verify-site`)** — Serves the site locally in headless Chromium via Playwright, verifying:
    - Both WASM modules hydrate with zero console/page/HTTP errors.
    - Baseline parity (`1.48×` ILF on `$250k xs $100k` Moderate Lognormal; `$52.1M` IBNR / `$26.9M` Mack SE and `$8.8M` / `$17.5M` / `$24.0M` 6/12/18m runoff on RAA).
-   - Interactive controls (Gamma–Pareto splice toggle, carousel navigation, dataset/method/view switches, dark mode toggle, and `/reserving/` route H1/scroll position).
-   - Zero horizontal overflow and non-overlapping geometry across desktop (`1440×900`), tablet (`1024×768`), and mobile (`375×812`) viewports.
+   - Keyboard tab order, help dialogs, model switches, width lock, input validation, shared scenarios, dark mode and the static reserving route.
+   - Rare-event rounding, the negative lower whisker in RAA year 10, method-specific uncertainty and paid terminology.
+   - Page overflow and tab geometry at eight viewport widths from 320 to 1440 CSS pixels.
 3. **CI Pass Gate (`ci-pass`)** — Aggregates required status checks for branch protection.
 
 ## Build and Test

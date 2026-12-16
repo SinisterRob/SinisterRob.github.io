@@ -1,3 +1,5 @@
+import { selectLab, updateScenario, settings, dataTable } from './labs.js?v=20261215';
+
 const GROUND_UP_MEAN = 100_000;
 const MIN_VALUE = 25_000;
 const MAX_LIMIT = 1_000_000;
@@ -37,6 +39,8 @@ const compactDollarsPrecise = value => {
   return dollars.format(value);
 };
 const ratio = value => `${value.toFixed(2)}×`;
+const money = v => v > 0 && v < 0.01 ? '<$0.01' : v > 0 && v < 10 ? `$${v.toFixed(2)}` : dollars.format(v);
+const chance = p => p > 0 && p < 0.001 ? (p < 0.0001 ? '<0.01%' : `${(100*p).toFixed(2)}%`) : percent.format(p);
 const byId = id => document.getElementById(id);
 
 const debugAnalytics = new URLSearchParams(window.location.search).has('debug_analytics');
@@ -79,6 +83,8 @@ function flushAnalytics() {
 }
 
 function track(eventName, payload = {}) {
+  // Count controls used without recording the visitor's scenario.
+  if (eventName === 'lab_interact') payload = {control: payload.control};
   if (debugAnalytics) {
     console.info('[analytics:event]', eventName, payload);
   }
@@ -387,6 +393,7 @@ function initCopyEmail() {
         button.classList.remove('is-copied');
       }, 2000);
     }
+    if (!copied && status) status.textContent = 'Copy failed. Select the email address above to copy it manually.';
     return copied;
   };
 
@@ -415,6 +422,18 @@ function initScrollOrientation() {
   const targets = [...document.querySelectorAll('main section[id], footer[id]')];
   const navLinks = [...document.querySelectorAll('.site-nav a[data-nav], .mobile-nav a[data-nav]')];
   let activeId = null;
+  let anchor = location.hash.slice(1);
+  window.addEventListener('hashchange', () => {
+    anchor = location.hash.slice(1);
+    requestUpdate();
+  });
+  for (const event of ['wheel', 'touchmove', 'keydown', 'pointerdown']) {
+    window.addEventListener(event, () => { anchor = ''; }, {passive: true});
+  }
+  navLinks.forEach(link => link.addEventListener('click', () => {
+    anchor = link.dataset.nav;
+    requestUpdate();
+  }));
   let ticking = false;
 
   function setActive(id) {
@@ -437,7 +456,11 @@ function initScrollOrientation() {
       bar.style.transform = `scaleX(${pct.toFixed(4)})`;
     }
 
-    // Near top (hero): clear active section highlight
+    if (anchor && targets.some(el => el.id === anchor)) {
+      setActive(anchor);
+      return;
+    }
+    // Near top, clear the current section.
     if (scrollTop < 140) {
       setActive(null);
       return;
@@ -554,15 +577,16 @@ function initCommandPalette() {
   if (kbd) kbd.textContent = isMac ? '⌘K' : 'Ctrl K';
 
   const items = [
-    { group: 'Navigate', label: 'Excess Layer & ILF Simulator', sub: '#lab', keywords: 'wasm rust simulator chart', run: () => jumpTo('#lab', 'lab') },
+    { group: 'Navigate', label: 'Open excess layers', sub: 'ILF', keywords: 'severity pricing increased limits', run: () => { selectLab(0); jumpTo('#lab', 'lab'); } },
+    { group: 'Navigate', label: 'Open loss reserving', sub: 'Mack', keywords: 'reserves reserving BF chain ladder cape cod', run: () => { selectLab(1); jumpTo('#lab', 'lab'); } },
     { group: 'Navigate', label: 'Core Capabilities', sub: '#work', keywords: 'pricing xll excel monte carlo capital', run: () => jumpTo('#work', 'work') },
     { group: 'Navigate', label: 'Career Experience', sub: '#experience', keywords: 'edgewater oliver wyman tokio marine', run: () => jumpTo('#experience', 'experience') },
     { group: 'Navigate', label: 'Independent Research', sub: '#interests', keywords: 'reserving quant bayesian', run: () => jumpTo('#interests', 'interests') },
     { group: 'Navigate', label: 'Credentials & Background', sub: '#about', keywords: 'fcas acas ut austin cas mentor', run: () => jumpTo('#about', 'about') },
     { group: 'Navigate', label: 'Contact', sub: '#contact', keywords: 'email linkedin github connect', run: () => jumpTo('#contact', 'contact') },
-    { group: 'Simulator', label: 'Load High Scenario', sub: '$750k xs $250k · σ 1.55', keywords: 'heavy tail high severity excess preset lab 1m', requiresModel: true, run: () => runLabPreset(250_000, 1_000_000, 2, 'excess') },
-    { group: 'Simulator', label: 'Load Low Scenario', sub: '$200k xs $50k · σ 0.55', keywords: 'light tail low severity working layer preset lab', requiresModel: true, run: () => runLabPreset(50_000, 250_000, 0, 'working') },
-    { group: 'Simulator', label: 'Toggle ILF Curve / Severity PDF', sub: 'Chart view', keywords: 'pdf ilf chart view', requiresModel: true, run: () => toggleLabView() },
+    { group: 'Simulator', label: 'Load high lognormal layer', sub: '$750k xs $250k · σ 1.55', keywords: 'heavy tail high severity excess preset lab 1m', requiresModel: true, run: () => runLabPreset(250_000, 1_000_000, 2, 'excess') },
+    { group: 'Simulator', label: 'Load low lognormal layer', sub: '$200k xs $50k · σ 0.55', keywords: 'light tail low severity working layer preset lab', requiresModel: true, run: () => runLabPreset(50_000, 250_000, 0, 'working') },
+    { group: 'Simulator', label: 'Cycle ILF, density and survival', sub: 'Chart view', keywords: 'pdf ilf chart survival view', requiresModel: true, run: () => toggleLabView() },
     { group: 'Actions', label: 'Copy Email Address', sub: 'robertdjurgens@gmail.com', keywords: 'mail clipboard contact', run: () => copyEmailFn() },
     { group: 'Actions', label: 'Switch Light / Dark Theme', sub: 'Appearance', keywords: 'dark light mode theme', run: () => toggleThemeFn() },
     { group: 'Actions', label: 'Print / Save Executive Brief (PDF)', sub: 'Print', keywords: 'resume cv pdf print', run: () => setTimeout(() => window.print(), 120) },
@@ -580,22 +604,24 @@ function initCommandPalette() {
   function jumpTo(hash, target) {
     track('nav_click', { target, source: 'command_palette' });
     const el = document.querySelector(hash);
-    if (el) el.scrollIntoView({ behavior: scrollBehavior() });
+    if (el) { window.location.hash = hash; el.scrollIntoView({ behavior: scrollBehavior() }); }
     else window.location.hash = hash;
   }
 
   function runLabPreset(attach, limit, tailIndex, name) {
+    selectLab(0);
     if (labController) {
       labController.applyPreset(attach, limit, tailIndex, name, 'command_palette');
     }
-    byId('lab')?.scrollIntoView({ behavior: scrollBehavior() });
+    jumpTo('#lab', 'lab');
   }
 
   function toggleLabView() {
+    selectLab(0);
     if (labController) {
       labController.toggleView();
     }
-    byId('lab')?.scrollIntoView({ behavior: scrollBehavior() });
+    jumpTo('#lab', 'lab');
   }
 
   function openExternal(url, target) {
@@ -684,7 +710,10 @@ function initCommandPalette() {
 
   input.addEventListener('input', () => renderList(input.value));
   input.addEventListener('keydown', e => {
-    if (e.key === 'ArrowDown') {
+    if (e.key === 'Escape') {
+      e.preventDefault();
+      dialog.close();
+    } else if (e.key === 'ArrowDown') {
       e.preventDefault();
       updateSelection(selectedIndex + 1);
     } else if (e.key === 'ArrowUp') {
@@ -711,7 +740,7 @@ function initCommandPalette() {
 }
 
 async function loadModel() {
-  const url = new URL('./excess_layers.wasm?v=20261126b', import.meta.url);
+  const url = new URL('./excess_layers.wasm?v=20261215', import.meta.url);
   if (typeof WebAssembly.instantiateStreaming === 'function') {
     try {
       const { instance } = await WebAssembly.instantiateStreaming(fetch(url));
@@ -808,8 +837,8 @@ function renderIlf(svg, plotWidth, lev, tail, attach, limit, ilf) {
   const plot = getPlot(svg, plotWidth, {
     start: 0,
     end: MAX_LIMIT,
-    left: 44,
-    right: narrow ? 12 : 66,
+    left: 51,
+    right: narrow ? 12 : 74,
     low: 0,
     high,
   });
@@ -819,7 +848,7 @@ function renderIlf(svg, plotWidth, lev, tail, attach, limit, ilf) {
     : [0, 250_000, 500_000, 750_000, MAX_LIMIT];
 
   const comparison = curves
-    .map((points, index) => (index === tail ? '' : `<path d="${path(points, x, y)}" class="chart-curve"/>`))
+    .map((points, index) => (index === tail ? '' : `<path d="${path(points, x, y)}" class="chart-curve ref-${index}"/>`))
     .join('');
 
   const activeFull = curves[tail];
@@ -834,8 +863,8 @@ function renderIlf(svg, plotWidth, lev, tail, attach, limit, ilf) {
         }));
         items.sort((a, b) => a.yPos - b.yPos);
         for (let i = 1; i < items.length; i++) {
-          if (items[i].yPos - items[i - 1].yPos < 13) {
-            items[i].yPos = items[i - 1].yPos + 13;
+          if (items[i].yPos - items[i - 1].yPos < 19) {
+            items[i].yPos = items[i - 1].yPos + 19;
           }
         }
         return items
@@ -852,11 +881,11 @@ function renderIlf(svg, plotWidth, lev, tail, attach, limit, ilf) {
   const yPivot = y(1);
   const markerY = y(ilf);
   const markerLabel = `${compactDollars(limit)} · ${ratio(ilf)}`;
-  const halfW = (markerLabel.length * 6.5) / 2;
+  const halfW = (markerLabel.length * 7.5) / 2;
   const labelX = Math.max(left + halfW, Math.min(xLim, right - halfW));
 
   const attText = compactDollars(attach);
-  const attHalfW = (attText.length * 6.5) / 2;
+  const attHalfW = (attText.length * 7.5) / 2;
   const attLabelX = Math.max(left + attHalfW, Math.min(xAtt, right - attHalfW));
   const showAttLabel = Math.abs(labelX - attLabelX) > halfW + attHalfW + 8;
 
@@ -881,15 +910,15 @@ function renderIlf(svg, plotWidth, lev, tail, attach, limit, ilf) {
   return plot;
 }
 
-function renderSeverity(svg, plotWidth, distributions, tailPeaks, density, tail, attach, limit) {
+function renderSeverity(svg, plotWidth, distributions, tailPeaks, density, tail, attach, limit, survival) {
   const narrow = (plotWidth || 540) < 420;
   const plot = getPlot(svg, plotWidth, {
     start: 0,
     end: PDF_MAX,
-    left: 10,
+    left: survival ? 41 : 10,
     right: 12,
     low: 0,
-    high: tailPeaks[tail] * 1.08,
+    high: survival ? 1 : tailPeaks[tail] * 1.08,
   });
   const { x, y, top, bottom, left, right } = plot;
   const ticks = narrow
@@ -924,9 +953,9 @@ function renderSeverity(svg, plotWidth, distributions, tailPeaks, density, tail,
       : '';
 
   svg.innerHTML = `
-    ${chartLabels('Severity distribution', `The ${TAILS[tail].toLowerCase()} tail has a fixed $100,000 mean. Shaded regions show Primary ($0 to ${dollars.format(attach)}) and Excess Layer (${dollars.format(attach)} to ${dollars.format(limit)}).`)}
-    <line class="chart-grid" x1="${left}" y1="${(top + (bottom - top) * 0.35).toFixed(1)}" x2="${right}" y2="${(top + (bottom - top) * 0.35).toFixed(1)}"/>
-    <line class="chart-grid" x1="${left}" y1="${(top + (bottom - top) * 0.7).toFixed(1)}" x2="${right}" y2="${(top + (bottom - top) * 0.7).toFixed(1)}"/>
+    ${chartLabels(survival ? 'Chance of exceeding each amount' : 'Claim size density',
+      survival ? 'Area between the markers is expected payment in the layer.' : 'Area between the markers is the probability of a claim ending in this range.')}
+    ${survival ? [0, .25, .5, .75, 1].map(v => `<text class="chart-text" text-anchor="end" x="${left-5}" y="${y(v)+4}">${v*100}%</text>`).join('') : ''}
     <path d="${area(0, attach)}" class="area-primary"/>
     <path d="${area(attach, limit)}" class="area-excess"/>
     ${axes(plot, ticks)}
@@ -977,7 +1006,6 @@ function showModel(exports) {
   const bodyShapeLabel = byId('body-shape-label');
   const tailLabel = byId('tail-label');
   const viewButtons = [...document.querySelectorAll('[data-chart-view]')];
-  const presetButtons = [...document.querySelectorAll('[data-preset]')];
   const tickButtons = [...document.querySelectorAll('[data-limit-jump]')];
   const layerRows = [...document.querySelectorAll('[data-layer-row]')];
 
@@ -1016,13 +1044,18 @@ function showModel(exports) {
 
   let ilf = 1 + activeExpectedLayer(1, 100_000, 350_000, 1) / activeExpectedLayer(1, 100_000, 350_000, 0);
   let plotWidth = 540;
-  let lastPlot = { width: 540, left: 44, right: 474, start: 0, end: MAX_LIMIT };
-  const simPrimaryCache = new Map();
+  let lastPlot = { width: 540, left: 51, right: 474, start: 0, end: MAX_LIMIT };
+  const fromInput = byId('attach-input');
+  const toInput = byId('top-input');
+  const lock = byId('width-lock');
+  let lockedWidth = 0;
+  const survivalCache = new Map();
   const simExcessCache = new Map();
   let mcTimer = null;
   let rafId = null;
   let sliderTrackTimer;
   let latestSummary = '';
+  let summaryTimer;
 
   function syncSliderVisual(attach, limit) {
     const span = MAX_LIMIT - MIN_VALUE;
@@ -1036,66 +1069,73 @@ function showModel(exports) {
     attachSlider.classList.toggle('is-top-thumb', attach >= MAX_LIMIT - LIMIT_STEP * 3);
   }
 
-  function syncPresetChips(attach, limit) {
-    presetButtons.forEach(btn => {
-      const match =
-        Number(btn.dataset.presetAttach) === attach &&
-        Number(btn.dataset.presetLimit) === limit &&
-        Number(btn.dataset.presetTail) === tail;
-      btn.setAttribute('aria-pressed', String(match));
-    });
-  }
-
   function draw() {
     const attach = attachSlider.valueAsNumber;
     const limit = limitSlider.valueAsNumber;
+    const key = byId('curve-key');
+    key.hidden = view !== 'ilf';
+    const note = byId('plot-note');
     if (view === 'ilf') {
       lastPlot = renderIlf(svg, plotWidth, activeLev, tail, attach, limit, ilf);
-      const modelTag = model === 'spliced' ? `Gamma ${BODY_SHAPES[body]} + Pareto` : 'Lognormal';
-      chartTitleLabel.textContent = `ILF Curve · ${compactDollars(attach)} Base · ${modelTag}`;
+      chartTitleLabel.textContent = 'Loss-only ILF';
+      key.innerHTML = TAILS.map((name, i) => `<span class="ref-${i}${tail === i ? ' current' : ''}">${name}</span>`).join('');
+      note.textContent = `All curves use ${compactDollars(attach)} as their base. The selected curve reaches ${ratio(ilf)} at ${compactDollars(limit)}.`;
     } else {
+      const survival = view === 'survival';
       const { distributions, tailPeaks } = ensurePdfData();
-      lastPlot = renderSeverity(svg, plotWidth, distributions, tailPeaks, activeDensity, tail, attach, limit);
-      if (model === 'spliced' && typeof spThreshold === 'function') {
-        const splice = spThreshold(body, tail);
-        chartTitleLabel.textContent = `Severity PDF · Gamma ${BODY_SHAPES[body]} + Pareto ${PARETO_ALPHAS[tail]} (u=${compactDollars(splice)})`;
-      } else {
-        chartTitleLabel.textContent = `Severity PDF · ${TAILS[tail]} Tail`;
+      let curves = distributions;
+      if (survival) {
+        const cacheKey = `${model}-${body}-${tail}`;
+        if (!survivalCache.has(cacheKey)) {
+          survivalCache.set(cacheKey, distributions[tail].map(([x]) => [x, activeExceedanceProb(tail, x)]));
+        }
+        curves = { [tail]: survivalCache.get(cacheKey) };
       }
+      lastPlot = renderSeverity(svg, plotWidth, curves, tailPeaks, survival ? activeExceedanceProb : activeDensity, tail, attach, limit, survival);
+      chartTitleLabel.textContent = survival ? 'Chance of exceeding' : 'Claim density';
+      note.textContent = survival
+        ? 'The shaded area between the markers equals expected layer loss per claim. The plot ends at $1M.'
+        : `${chance(activeExceedanceProb(tail,attach)-activeExceedanceProb(tail,limit))} of claims end between the markers. Area measures probability. Density rescales by peak and stops at $1M.`;
     }
   }
 
   function updateMc(attach, limit, excess) {
-    const modelKey = model === 'spliced' ? `sp:${body}` : 'ln';
-    const priKey = `${modelKey}:${tail}:${attach}`;
-    let simPrimary = simPrimaryCache.get(priKey);
-    if (simPrimary === undefined) {
-      simPrimary = activeSimulatedLayer(tail, attach, limit, 0);
-      simPrimaryCache.set(priKey, simPrimary);
+    const key = `${model}:${body}:${tail}:${attach}:${limit}`;
+    if (!simExcessCache.has(key)) {
+      const mean = activeSimulatedLayer(tail, attach, limit, 1);
+      simExcessCache.set(key, {mean, hits: exports.simulation_hits(), se: exports.simulation_se()});
     }
-    const exKey = `${modelKey}:${tail}:${attach}:${limit}`;
-    let simExcess = simExcessCache.get(exKey);
-    if (simExcess === undefined) {
-      simExcess = activeSimulatedLayer(tail, attach, limit, 1);
-      simExcessCache.set(exKey, simExcess);
-    }
-    const diffExcess = simExcess - excess;
-    const sign = diffExcess >= 0 ? '+' : '−';
-    const diffPct = excess > 1 ? Math.abs((diffExcess / excess) * 100) : 0;
-    const simCheck = byId('sim-check');
-    const simDelta = byId('sim-delta');
-    const mcVerify = byId('mc-verify');
-    if (simCheck) simCheck.textContent = dollars.format(simExcess);
-    if (simDelta) simDelta.textContent = `${sign}${diffPct.toFixed(1)}% MC error vs. closed-form`;
-    if (mcVerify) {
-      mcVerify.title = `65,536-draw fixed-seed Rust MC: Primary ${dollars.format(simPrimary)}, Excess ${dollars.format(simExcess)} (${sign}${dollars.format(Math.abs(diffExcess))} finite-sample MC error vs. closed-form)`;
-    }
+    const {mean, hits, se} = simExcessCache.get(key);
+    const expected = activeExceedanceProb(tail,attach) * 65536;
+    const sparse = hits < 30 || expected < 30 || excess <= 0;
+    const delta = (mean-excess) / excess;
+    const comparison = Math.abs(delta) < .0005 ? 'Within 0.05% of formula' : `${delta > 0 ? '+' : ''}${(100*delta).toFixed(1)}% vs. formula`;
+    byId('sim-check').textContent = money(mean);
+    byId('sim-delta').textContent = sparse
+      ? `Sparse sample · ${hits} ${hits === 1 ? 'hit' : 'hits'} (${expected.toFixed(2)} expected)`
+      : comparison;
+    byId('mc-details').textContent = `${hits.toLocaleString('en-US')} hits vs. ${expected.toFixed(2)} expected. ` +
+      (sparse ? 'Too few hits for a stable comparison.' : `Estimated sampling SE ${money(se)} per claim. This checks the implementation under the selected assumptions.`);
   }
+
+  function auditLayer() {
+    if (!byId('method-drawer').open) return;
+    const a = attachSlider.valueAsNumber;
+    const b = limitSlider.valueAsNumber;
+    const rows = TAILS.map((name,i) => [name, model === 'spliced' ? PARETO_ALPHAS[i] : TAIL_SIGMAS[i],
+      ratio(activeLev(i,b)/activeLev(i,a)),money(activeExpectedLayer(i,a,b,1)),
+      chance(activeExceedanceProb(i,a)),chance(activeExceedanceProb(i,b))]);
+    byId('curve-data').replaceChildren(dataTable('Compare at the same attachment and top', ['Tail','Parameter','ILF','Per claim','Reach','Exhaust'],rows));
+  }
+  byId('method-drawer').addEventListener('toggle',auditLayer);
 
   function announceResults() {
     const summaryEl = byId('results-summary');
     if (summaryEl && latestSummary) {
-      summaryEl.textContent = latestSummary;
+      clearTimeout(summaryTimer);
+      summaryTimer = setTimeout(() => {
+        if (!byId('slide-ilf').hidden && summaryEl.textContent !== latestSummary) summaryEl.textContent = latestSummary;
+      }, 250);
     }
   }
 
@@ -1104,7 +1144,6 @@ function showModel(exports) {
     const limit = limitSlider.valueAsNumber;
     const width = Math.max(LIMIT_STEP, limit - attach);
     syncSliderVisual(attach, limit);
-    syncPresetChips(attach, limit);
 
     const primary = activeExpectedLayer(tail, attach, limit, 0);
     const excess = activeExpectedLayer(tail, attach, limit, 1);
@@ -1115,7 +1154,12 @@ function showModel(exports) {
     const pTop = activeExceedanceProb(tail, limit);
     const layerRate = excess / width;
     const avgHit = pAtt > 1e-9 ? excess / pAtt : 0;
-    const shorthand = `${compactDollars(width)} xs ${compactDollars(attach)}`;
+    const shorthand = `${compactDollars(width)} above ${compactDollars(attach)}`;
+    fromInput.value = attach / 1000;
+    toInput.value = limit / 1000;
+    byId('amount-error').textContent = '';
+    fromInput.removeAttribute('aria-invalid');
+    toInput.removeAttribute('aria-invalid');
 
     byId('layer-shorthand').textContent = shorthand;
     byId('attach-value').textContent = compactDollars(attach);
@@ -1132,19 +1176,19 @@ function showModel(exports) {
     }
 
     byId('loss-primary').textContent = dollars.format(primary);
-    const formattedExcess = dollars.format(excess);
+    const formattedExcess = money(excess);
     byId('loss-excess').textContent = formattedExcess;
     byId('loss-excess-key').textContent = formattedExcess;
-    byId('loss-above').textContent = dollars.format(above);
-    byId('pierce-att').textContent = percent.format(pAtt);
-    byId('pierce-top').textContent = percent.format(pTop);
+    byId('loss-above').textContent = money(above);
+    byId('pierce-att').textContent = chance(pAtt);
+    byId('pierce-top').textContent = chance(pTop);
 
     byId('ilf').textContent = ratio(ilf);
-    byId('ilf-sub').textContent = `${compactDollars(limit)} / ${compactDollars(attach)}`;
-    byId('layer-rate').textContent = percent.format(layerRate);
-    byId('burn-sub').textContent = `${compactDollars(width)} width`;
+    byId('ilf-sub').textContent = `${compactDollars(limit)} vs. ${compactDollars(attach)} base`;
+    byId('layer-rate').textContent = chance(layerRate);
+    byId('burn-sub').textContent = `${compactDollars(width)} of cover`;
     byId('avg-hit').textContent = dollars.format(avgHit);
-    byId('avg-hit-sub').textContent = `Given X>${compactDollars(attach)}`;
+    byId('avg-hit-sub').textContent = `Above ${compactDollars(attach)}`;
 
     const pctPrimary = (primary / GROUND_UP_MEAN) * 100;
     const pctExcess = (excess / GROUND_UP_MEAN) * 100;
@@ -1152,14 +1196,37 @@ function showModel(exports) {
     const setSeg = (id, pct) => {
       const el = byId(id);
       el.style.width = `${pct.toFixed(2)}%`;
-      el.textContent = pct >= 8 ? `${Math.round(pct)}%` : '';
     };
     setSeg('bar-primary', pctPrimary);
     setSeg('bar-excess', pctExcess);
     setSeg('bar-above', pctAbove);
-    byId('pct-primary').textContent = `${pctPrimary.toFixed(1)}%`;
-    byId('pct-excess').textContent = `${pctExcess.toFixed(1)}%`;
-    byId('pct-above').textContent = `${pctAbove.toFixed(1)}%`;
+    byId('pct-primary').textContent = chance(primary / GROUND_UP_MEAN);
+    byId('pct-excess').textContent = chance(excess / GROUND_UP_MEAN);
+    byId('pct-above').textContent = chance(above / GROUND_UP_MEAN);
+    byId('layer-mini').textContent = `${money(excess)} per claim · ILF ${ratio(ilf)}`;
+    byId('layer-story').textContent = `${chance(pAtt)} of claims reach this layer, with an average payment of ${money(avgHit)} when triggered. ${chance(pTop)} of all claims exhaust the ${compactDollars(width)} limit.`;
+    const spliced = model === 'spliced';
+    const splice = spliced ? spThreshold(body,tail) : 0;
+    byId('severity-title').textContent = spliced ? 'Gamma–Pareto splice' : 'Lognormal loss';
+    byId('splice-note').hidden = !spliced;
+    byId('lognormal-math').hidden = spliced;
+    if (spliced) byId('splice-note').textContent = `The truncated Gamma body (${BODY_SHAPES[body]}) meets the Pareto tail (${PARETO_ALPHAS[tail]}) at ${money(splice)}. ${chance(activeExceedanceProb(tail,splice))} of claims exceed the splice. The splice is at 1.4 × shape × scale. The densities match there and the distribution is scaled to a $100,000 mean.`;
+    byId('layer-math').textContent = `Capped loss L(x) = E[min(X, x)]. ${money(primary + excess)} ÷ ${money(primary)} = ${ratio(ilf)}. Their difference is ${formattedExcess} per claim, including claims below attachment. Reach and exhaust probabilities refer to all claims. Displayed values are rounded.`;
+    const moderate = activeExpectedLayer(1,attach,limit,1);
+    const diff = excess - moderate;
+    const baseline = tail === 1 ? 'Moderate tail' :
+      `${money(Math.abs(diff))} ${diff > 0 ? 'more' : 'less'} per claim than the moderate tail (${money(moderate)})`;
+    const shape = spliced ? `Gamma k = ${BODY_SHAPES[body].slice(4)}, Pareto ${PARETO_ALPHAS[tail]} · splice ${money(splice)}` : `Lognormal ${TAIL_SIGMAS[tail]}`;
+    const insight = spliced && activeExpectedLayer(2,attach,limit,1) < moderate
+      ? 'The heavier tail pays less here. The fixed mean shifts the splice, and losses above the top cannot increase the payout.'
+      : lock.checked ? 'Width is fixed. Moving either point moves both.' : 'Moving attachment alone changes both the width and the ILF base.';
+    byId('layer-compare').textContent = `${shape} · ${baseline}. ${insight}`;
+    auditLayer();
+    if (immediateMc) updateScenario(0,{
+      a: attach === 100000 ? null : attach, b: limit === 350000 ? null : limit,
+      model: spliced ? model : null, k: spliced && body !== 1 ? body : null,
+      tail: tail === 1 ? null : tail, view: view === 'ilf' ? null : view, lock: lock.checked ? 1 : null,
+    }, `${shape} · ${shorthand} · top ${compactDollars(limit)} · synthetic $100k mean · excludes ALAE, treaty terms and pricing loads.`);
 
     clearTimeout(mcTimer);
     if (immediateMc) {
@@ -1170,11 +1237,7 @@ function showModel(exports) {
 
     draw();
 
-    const distDesc =
-      model === 'spliced'
-        ? `Spliced Gamma body (${BODIES[body]}, ${BODY_SHAPES[body]}) + Pareto ${TAILS[tail].toLowerCase()} tail (${PARETO_ALPHAS[tail]})`
-        : `Lognormal ${TAILS[tail].toLowerCase()} tail (${TAIL_SIGMAS[tail]})`;
-    latestSummary = `${distDesc}. Attachment point ${dollars.format(attach)}, coverage limit ${dollars.format(limit)}, layer width ${dollars.format(width)}. Expected primary loss ${dollars.format(primary)}, excess loss ${dollars.format(excess)}, above limit ${dollars.format(above)}. ILF ${ratio(ilf)}, percent of layer limit ${percent.format(layerRate)}, average layer payout ${dollars.format(avgHit)}.`;
+    latestSummary = `${shape}. ${shorthand}. ILF ${ratio(ilf)}. Layer loss ${formattedExcess} per claim.`;
     if (announce) {
       announceResults();
     }
@@ -1215,13 +1278,17 @@ function showModel(exports) {
       MAX_LIMIT,
       Math.max(MIN_VALUE, Math.round(rawValue / LIMIT_STEP) * LIMIT_STEP),
     );
-    if (which === 'attach') {
+    if (lock.checked) {
+      const start = Math.max(MIN_VALUE, Math.min(MAX_LIMIT - lockedWidth, which === 'attach' ? snapped : snapped - lockedWidth));
+      attachSlider.value = start;
+      limitSlider.value = start + lockedWidth;
+    } else if (which === 'attach') {
       const clamped = Math.min(snapped, limitSlider.valueAsNumber - LIMIT_STEP);
-      if (clamped === attachSlider.valueAsNumber) return;
+      if (!commit && clamped === attachSlider.valueAsNumber) return;
       attachSlider.value = String(clamped);
     } else {
       const clamped = Math.max(snapped, attachSlider.valueAsNumber + LIMIT_STEP);
-      if (clamped === limitSlider.valueAsNumber) return;
+      if (!commit && clamped === limitSlider.valueAsNumber) return;
       limitSlider.value = String(clamped);
     }
     if (commit) flushCommit();
@@ -1293,27 +1360,43 @@ function showModel(exports) {
     }),
   );
 
-  attachSlider.addEventListener('input', () => {
-    const maxAttach = limitSlider.valueAsNumber - LIMIT_STEP;
-    if (attachSlider.valueAsNumber > maxAttach) {
-      attachSlider.value = String(maxAttach);
-    }
-    scheduleDragUpdate();
-    trackLabEngagement('slider_attach');
-    scheduleSliderTrack('slider_attach');
+  lock.addEventListener('change', () => {
+    lockedWidth = limitSlider.valueAsNumber - attachSlider.valueAsNumber;
+    flushCommit();
   });
-  attachSlider.addEventListener('change', flushCommit);
-
-  limitSlider.addEventListener('input', () => {
-    const minLimit = attachSlider.valueAsNumber + LIMIT_STEP;
-    if (limitSlider.valueAsNumber < minLimit) {
-      limitSlider.value = String(minLimit);
-    }
-    scheduleDragUpdate();
-    trackLabEngagement('slider_limit');
-    scheduleSliderTrack('slider_limit');
-  });
-  limitSlider.addEventListener('change', flushCommit);
+  for (const [which, slider, field] of [['attach', attachSlider, fromInput], ['limit', limitSlider, toInput]]) {
+    slider.addEventListener('input', () => {
+      if (lock.checked) {
+        setHandle(which, slider.valueAsNumber, 'locked');
+        return;
+      }
+      slider.value = which === 'attach'
+        ? Math.min(slider.valueAsNumber, limitSlider.valueAsNumber - LIMIT_STEP)
+        : Math.max(slider.valueAsNumber, attachSlider.valueAsNumber + LIMIT_STEP);
+      scheduleDragUpdate();
+      trackLabEngagement('slider_' + which);
+      scheduleSliderTrack('slider_' + which);
+    });
+    slider.addEventListener('change', flushCommit);
+    const validate = () => {
+      const target = field.valueAsNumber * 1000;
+      const a = which === 'attach' ? target : lock.checked ? target - lockedWidth : attachSlider.valueAsNumber;
+      const b = which === 'limit' ? target : lock.checked ? target + lockedWidth : limitSlider.valueAsNumber;
+      const valid = field.validity.valid && a >= MIN_VALUE && b <= MAX_LIMIT && b > a;
+      field.setAttribute('aria-invalid',String(!valid));
+      byId('amount-error').textContent = valid ? '' : 'Use $25k steps from $25k to $1M with the top above attachment. Results use the last valid layer.';
+      return valid;
+    };
+    field.addEventListener('input', validate);
+    field.addEventListener('change', () => {
+      if (validate()) setHandle(which, field.valueAsNumber * 1000, 'amount', true);
+    });
+    field.addEventListener('blur', () => {
+      field.value = slider.valueAsNumber / 1000;
+      field.removeAttribute('aria-invalid');
+      byId('amount-error').textContent = '';
+    });
+  }
 
   // Click anywhere on dual-range track to snap the nearer thumb
   dualRange?.addEventListener('pointerdown', event => {
@@ -1351,26 +1434,6 @@ function showModel(exports) {
     }),
   );
 
-  presetButtons.forEach(btn => {
-    btn.addEventListener('click', () => {
-      const attach = Number(btn.dataset.presetAttach);
-      const limit = Number(btn.dataset.presetLimit);
-      const nextTail = Number(btn.dataset.presetTail);
-      const name = btn.dataset.preset;
-      applyTail(nextTail);
-      attachSlider.value = String(attach);
-      limitSlider.value = String(limit);
-      trackLabEngagement('preset');
-      track('lab_interact', {
-        control: 'preset',
-        value: name,
-        tail: TAILS[tail].toLowerCase(),
-        limit: compactDollars(limit),
-      });
-      flushCommit();
-    });
-  });
-
   function setView(nextView, trackEvent = true) {
     view = nextView;
     viewButtons.forEach(option => option.setAttribute('aria-pressed', String(option.dataset.chartView === view)));
@@ -1383,7 +1446,7 @@ function showModel(exports) {
         limit: compactDollars(limitSlider.valueAsNumber),
       });
     }
-    draw();
+    if (trackEvent) flushCommit();
   }
 
   viewButtons.forEach(button =>
@@ -1472,10 +1535,23 @@ function showModel(exports) {
     });
   });
 
-  // Default $250k xs $100k Moderate state is pre-rendered in HTML.
-  syncSliderVisual(attachSlider.valueAsNumber, limitSlider.valueAsNumber);
-  plotWidth = Math.round(svg.getBoundingClientRect().width);
-  draw();
+  function restore(read) {
+    const isPoint = v => v >= MIN_VALUE && v <= MAX_LIMIT && v % LIMIT_STEP === 0;
+    const a = read('a',100000,isPoint);
+    const b = read('b',350000,isPoint);
+    attachSlider.value = a < b ? a : 100000;
+    limitSlider.value = a < b ? b : 350000;
+    lockedWidth = limitSlider.valueAsNumber - attachSlider.valueAsNumber;
+    lock.checked = read('lock',0,[0,1]) === 1;
+    applySeverityModel(read('model','lognormal',['lognormal','spliced']));
+    applyBody(read('k',1,[0,1,2]));
+    applyTail(read('tail',1,[0,1,2]));
+    setView(read('view','ilf',['ilf','pdf','survival']),false);
+    flushCommit();
+  }
+  plotWidth = Math.round(svg.getBoundingClientRect().width) || 540;
+  restore(settings(0));
+  byId('slide-ilf').addEventListener('resetlab', () => restore((key, fallback) => fallback));
 
   new ResizeObserver(entries => {
     const nextWidth = Math.round(entries[0]?.contentRect.width || 0);
@@ -1487,6 +1563,10 @@ function showModel(exports) {
 
   labController = {
     applyPreset(attach, limit, tailIndex, name, control = 'preset') {
+      lock.checked = false;
+      applySeverityModel('lognormal');
+      applyBody(1);
+      setView('ilf', false);
       applyTail(tailIndex);
       attachSlider.value = String(attach);
       limitSlider.value = String(limit);
@@ -1500,7 +1580,7 @@ function showModel(exports) {
       flushCommit();
     },
     toggleView() {
-      setView(view === 'ilf' ? 'pdf' : 'ilf', true);
+      setView(view === 'ilf' ? 'pdf' : view === 'pdf' ? 'survival' : 'ilf', true);
     },
   };
 

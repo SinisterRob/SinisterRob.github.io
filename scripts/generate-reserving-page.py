@@ -3,7 +3,7 @@
 
 Keeps visual layout 100% identical to index.html while giving the Loss Reserving
 & Mack Variability Simulator its own indexable URL, canonical, title, description,
-H1, and JSON-LD mainEntity.
+default panel, and JSON-LD mainEntity.
 """
 
 from __future__ import annotations
@@ -21,7 +21,7 @@ RES_TITLE = "Loss Reserving &amp; Mack Variability Simulator | Robert Jurgens, F
 RES_TITLE_PLAIN = "Loss Reserving & Mack Variability Simulator | Robert Jurgens, FCAS"
 RES_DESC = (
     "Interactive Rust/WebAssembly P&amp;C loss reserving simulator for Chain-Ladder ultimates, "
-    "Mack (1993) standard errors, Cape Cod estimates, and cash-flow projections. By Robert Jurgens, FCAS."
+    "Mack (1993) standard errors, Cape Cod estimates, Bornhuetter–Ferguson estimates, and runoff by loss basis. By Robert Jurgens, FCAS."
 )
 RES_URL = "https://sinisterrob.github.io/reserving/"
 
@@ -92,7 +92,7 @@ def build_reserving_html(src_html: str) -> str:
     # 2. Rewrite relative asset paths to parent directory
     for attr in ("href", "src"):
         html = re.sub(
-            rf'({attr}=")(?!(?:https?:|mailto:|tel:|data:|#|//|\.\./))([^"]+)"',
+            rf'({attr}=")(?!(?:https?:|mailto:|tel:|data:|#|/|\.\./))([^"]+)"',
             r'\1../\2"',
             html,
         )
@@ -116,22 +116,18 @@ def build_reserving_html(src_html: str) -> str:
         count=1,
     )
 
-    # 4. Promote reserving-title to H1 and demote lab-title to H2 (pixel-identical via .lab-title-display)
-    html = html.replace(
-        'aria-labelledby="lab-title"',
-        'aria-labelledby="reserving-title"',
-        1,
-    )
-    html = html.replace(
-        '<h1 id="lab-title">Excess Layer &amp; Increased Limits Factor (ILF) Simulator</h1>',
-        '<h2 id="lab-title" class="lab-title-display">Excess Layer &amp; Increased Limits Factor (ILF) Simulator</h2>',
-        1,
-    )
-    html = html.replace(
-        '<h2 id="reserving-title" class="lab-title-display">Loss Reserving &amp; Mack Variability Simulator</h2>',
-        '<h1 id="reserving-title" class="lab-title-display">Loss Reserving &amp; Mack Variability Simulator</h1>',
-        1,
-    )
+    # Select the correct baseline even without JS. Keep a single author heading.
+    for before, after in [
+        ('id="slide-ilf" role=', 'id="slide-ilf" hidden role='),
+        ('id="slide-reserving" hidden role=', 'id="slide-reserving" role='),
+        ('id="tab-ilf" aria-selected="true"', 'id="tab-ilf" tabindex="-1" aria-selected="false"'),
+        ('id="tab-reserving" tabindex="-1" aria-selected="false"', 'id="tab-reserving" aria-selected="true"'),
+        ('https://sinisterrob.github.io/og-image.png', RES_URL + 'og-image.png'),
+        ('Excess Layer and ILF Simulator by Robert Jurgens, FCAS, showing the 1.48× baseline ILF.',
+         'RAA chain ladder with $52.1M IBNR and $26.9M Mack prediction standard error.'),
+    ]:
+        assert before in html, before
+        html = html.replace(before, after)
 
     return html
 
