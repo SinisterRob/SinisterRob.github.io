@@ -39,10 +39,32 @@ function scenarioUrl(index, share = false) {
 const shareStatus = document.getElementById('share-status');
 const fallback = document.getElementById('share-url');
 let clearStatus;
-function syncUrl() {
+let pendingWrite;
+let lastWrite = -Infinity;
+let lastRoute = location.pathname + location.search;
+
+// Browsers limit history writes during sustained input. Keep the chart, print
+// brief and copy action current even when the address bar needs to catch up.
+function syncUrl(immediate = false, retries = 2) {
+  clearTimeout(pendingWrite);
   const url = scenarioUrl(current);
   if (location.href === url.href) return;
-  history.replaceState(history.state, '', url);
+  const wait = 400 - (performance.now() - lastWrite);
+  if (!immediate && wait > 0) {
+    pendingWrite = setTimeout(() => syncUrl(), wait);
+    return;
+  }
+  try {
+    history.replaceState(history.state, '', url);
+    lastRoute = url.pathname + url.search;
+    lastWrite = performance.now();
+  } catch (error) {
+    if (error.name !== 'SecurityError') throw error;
+    if (retries > 0) pendingWrite = setTimeout(() => syncUrl(false, retries - 1), 1500);
+  }
+}
+
+function clearFeedback() {
   clearTimeout(clearStatus);
   fallback.hidden = true;
   shareStatus.textContent = '';
@@ -51,7 +73,10 @@ function syncUrl() {
 export function updateScenario(index, state, label) {
   scenarios[index] = state;
   panels[index].querySelector('.print-scenario').textContent = label;
-  if (current === index) syncUrl();
+  if (current === index) {
+    clearFeedback();
+    syncUrl();
+  }
 }
 
 export function selectLab(index, focus = true) {
@@ -63,7 +88,8 @@ export function selectLab(index, focus = true) {
   });
   document.title = titles[index];
   if (focus) tabs[index].focus({ preventScroll: true });
-  syncUrl();
+  clearFeedback();
+  syncUrl(true);
 }
 
 tabs.forEach((tab, index) => {
@@ -78,7 +104,10 @@ selectLab(start, false);
 
 // Back across section anchors can also restore an earlier model or assumptions.
 window.addEventListener('popstate', () => {
-  if (scenarioUrl(current).href !== location.href) location.reload();
+  if (location.pathname + location.search !== lastRoute) {
+    clearTimeout(pendingWrite);
+    location.reload();
+  }
 });
 
 document.getElementById('share-case').addEventListener('click', async () => {

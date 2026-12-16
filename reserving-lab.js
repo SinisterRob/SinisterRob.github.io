@@ -1,4 +1,4 @@
-import { settings, updateScenario, dataTable } from './labs.js?v=20261215';
+import { settings, updateScenario, dataTable } from './labs.js?v=20261215b';
 
 const byId = id => document.getElementById(id);
 
@@ -237,8 +237,9 @@ function renderUltimateChart(svg, plotWidth, { reported, reserves, se, unitScale
       const spacing = slot < 23 ? 3 : slot < (ds.startYear ? 35 : 25) ? 2 : 1;
       const showLabel = i % spacing === 0;
       const year = ds.startYear ? ds.startYear + i : `Y${i + 1}`;
+      const labelX = ds.startYear ? Math.max(left + 16, Math.min(width - 17, cx)) : cx;
       const xLabel = showLabel
-        ? `<text class="chart-text" x="${cx.toFixed(1)}" y="${bottom + 17}" text-anchor="middle">${year}</text>`
+        ? `<text class="chart-text" x="${labelX.toFixed(1)}" y="${bottom + 17}" text-anchor="middle">${year}</text>`
         : '';
 
       return `

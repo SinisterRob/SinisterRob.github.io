@@ -1,4 +1,4 @@
-import { selectLab, updateScenario, settings, dataTable } from './labs.js?v=20261215';
+import { selectLab, updateScenario, settings, dataTable } from './labs.js?v=20261215b';
 
 const GROUND_UP_MEAN = 100_000;
 const MIN_VALUE = 25_000;

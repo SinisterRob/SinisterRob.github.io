@@ -352,6 +352,7 @@ def run_browser_checks(failures: list[str]) -> None:
             page.click("#share-case")
             page.wait_for_function("document.querySelector('#share-status').textContent.includes('copied')")
             link = page.evaluate("navigator.clipboard.readText()")
+            page.wait_for_function("new URL(location.href).searchParams.get('elr') === '75.5'", timeout=3000)
             if link != page.url + "#lab":
                 failures.append(f"Incorrect scenario link {link}")
             shared = browser.new_page()
@@ -360,6 +361,16 @@ def run_browser_checks(failures: list[str]) -> None:
             if shared.text_content("#res-ibnr") != valid or shared.input_value("#res-elr-input") != "75.5":
                 failures.append("New browser session did not restore the shared BF scenario")
             shared.close()
+            page.evaluate("""() => {
+                const slider = document.querySelector('#res-tail-slider');
+                for (let i = 1; i <= 125; i++) {
+                    slider.value = 1 + (i % 21) / 100;
+                    slider.dispatchEvent(new Event('input'));
+                }
+            }""")
+            page.wait_for_function("new URL(location.href).searchParams.get('tail') === '1.2'", timeout=3000)
+            if page.text_content("#res-tail-value") != "1.20×":
+                failures.append("Tail drag did not settle on the last input")
             page.click("#reset-case")
             page.click("#tab-ilf")
 
