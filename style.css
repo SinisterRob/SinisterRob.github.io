@@ -2563,8 +2563,6 @@ code {
 .research-pair { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:var(--space-4); }
 .research-pair .interest-card { display:flex; flex-direction:column; gap:.55rem; }
 .research-pair .interest-card a { margin-top:auto; }
-.study-title { margin:1.4rem 0 .4rem; font: 500 1.4rem var(--serif); }
-.study { max-width:82ch; color:var(--text-secondary); }
 #copy-status { font-size:.9rem; }
 @media (max-width: 56rem) {
   #menu-toggle { display:inline-flex; align-items:center; }
@@ -2642,9 +2640,7 @@ code {
 @media print {
   .print-scenario { display:block; font-size:8pt; margin-top:4pt; }
   .mini, .site-footer, .notice, .curve-key { display:none !important; }
-  .study-title { font-size:10pt; margin:6pt 0 3pt; }
-  .study, .cred-item .organization, .timeline-meta .location, .entry .organization { font-size:8pt; line-height:1.32; }
-  .study { max-width:none; }
+  .cred-item .organization, .timeline-meta .location, .entry .organization { font-size:8pt; line-height:1.32; }
   .research-pair .interest-card { gap:2pt; }
   .lab-shell .kpi-tile dt, .lab-shell .kpi-tile dt > span + span, .lab-heading .lab-subtitle { font-size:8pt; }
   .lab-shell .ledger-panel .simulation-check, .lab-shell #runoff-key { font-size:7pt; }
