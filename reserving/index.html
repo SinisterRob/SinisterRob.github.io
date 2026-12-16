@@ -81,10 +81,10 @@
     })();
   </script>
 
-  <link rel="stylesheet" href="/style.css?v=20261215">
+  <link rel="stylesheet" href="/style.css?v=20261216a">
   <script defer src="https://cloud.umami.is/script.js" data-website-id="243f7a71-e9b3-4152-a72c-cc99fc4e9788" data-domains="sinisterrob.github.io" data-exclude-hash="true" data-performance="true" data-errors="true" data-environment="production" data-before-send="umamiBeforeSend"></script>
-  <script type="module" src="/excess-layers.js?v=20261216"></script>
-  <script type="module" src="/reserving-lab.js?v=20261215b"></script>
+  <script type="module" src="/excess-layers.js?v=20261216a"></script>
+  <script type="module" src="/reserving-lab.js?v=20261216a"></script>
 
   <script type="application/ld+json">
   {
@@ -349,7 +349,7 @@
             <div class="wrap">
               <div class="lab-heading">
                 <h2 id="lab-title" class="lab-title-display">Excess layer pricing</h2>
-                <p class="lab-subtitle" id="lab-subtitle">How much does this layer pay? Try different attachments and tails on synthetic claims averaging $100,000.</p>
+                <p class="lab-subtitle" id="lab-subtitle">Synthetic claims average $100,000.</p>
               </div>
 
               <article class="lab-shell" id="excess-layers">
@@ -360,24 +360,20 @@
             <p class="mini" id="layer-mini">$29,650 per claim · ILF 1.48×</p>
             <div class="lab-controls-bar is-two-col">
               <div class="control-group slider-group">
-                <div class="layer-input-labels">
-                  <label for="layer-attach">Attachment point <span class="attach-readout" id="attach-value" aria-hidden="true">$100k</span></label>
-                  <label for="layer-top">Exhaustion point <span class="limit-readout" id="top-value" aria-hidden="true">$350k</span></label>
+                <div class="amounts">
+                  <label>Attachment ($k) <input type="number" id="attach-input" aria-describedby="amount-error" value="100" min="25" max="975" step="25" inputmode="numeric" disabled></label>
+                  <label class="width-lock"><input type="checkbox" id="width-lock" disabled> Lock width</label>
+                  <label>Top ($k) <input type="number" id="top-input" aria-describedby="amount-error" value="350" min="50" max="1000" step="25" inputmode="numeric" disabled></label>
                 </div>
                 <div class="dual-range" id="dual-range" style="--attach-pct: 7.69%; --limit-pct: 33.33%">
                   <div class="dual-range-track" aria-hidden="true"></div>
-                  <input id="layer-attach" class="range-input is-attach" type="range" min="25000" max="1000000" step="25000" value="100000" aria-valuetext="$100,000" disabled>
-                  <input id="layer-top" class="range-input is-limit" type="range" min="25000" max="1000000" step="25000" value="350000" aria-valuetext="$350,000" disabled>
+                  <input id="layer-attach" aria-label="Attachment point" class="range-input is-attach" type="range" min="25000" max="1000000" step="25000" value="100000" aria-valuetext="$100,000" disabled>
+                  <input id="layer-top" aria-label="Exhaustion point" class="range-input is-limit" type="range" min="25000" max="1000000" step="25000" value="350000" aria-valuetext="$350,000" disabled>
                 </div>
                 <div class="range-ends">
                   <button type="button" class="tick-btn" data-limit-jump="25000" aria-label="Set attachment point to $25,000" disabled>$25k</button>
-                  <span class="layer-shorthand">Cover <span id="layer-shorthand">$250k above $100k</span></span>
+                  <span class="layer-shorthand" id="layer-shorthand">$250k above $100k</span>
                   <button type="button" class="tick-btn" data-limit-jump="1000000" aria-label="Set exhaustion point to $1,000,000" disabled>$1M</button>
-                </div>
-                <div class="amounts">
-                  <label>Attach ($k) <input type="number" id="attach-input" aria-describedby="amount-error" value="100" min="25" max="975" step="25" inputmode="numeric" disabled></label>
-                  <label>Top ($k) <input type="number" id="top-input" aria-describedby="amount-error" value="350" min="50" max="1000" step="25" inputmode="numeric" disabled></label>
-                  <label><input type="checkbox" id="width-lock" disabled> Lock width</label>
                 </div>
                 <p id="amount-error" class="notice" role="status"></p>
               </div>
@@ -406,7 +402,6 @@
                 <div class="severity-row">
                   <div class="range-label">
                     <span class="control-label" id="tail-label">Lognormal tail (σ)</span>
-                    <span class="tail-sigma" id="tail-sigma">Moderate</span>
                   </div>
                   <div class="tail-options">
                     <div class="tail-directions" aria-hidden="true"><span>Lighter</span><span>Moderate</span><span>Heavier</span></div>
@@ -420,7 +415,7 @@
               </div>
             </div>
 
-            <p class="finding" id="layer-story">About 31 in 100 synthetic claims reach the layer and about 4 exhaust it.</p>
+            <p class="finding" id="layer-story">30.9% of claims reach the layer. 4.0% exhaust the $250k limit.</p>
             <dl class="kpi-strip" aria-label="Key results">
               <div class="kpi-tile is-accent">
                 <dt><span class="kpi-title"><span id="ilf-label">Loss-only ILF</span> <button type="button" class="info-tip" aria-haspopup="dialog" aria-label="Loss-only ILF" data-tip="The increased limits factor divides expected loss capped at the top by expected loss capped at attachment. It excludes expenses and risk loads.">?</button></span>
@@ -531,7 +526,7 @@
                   </tbody>
                 </table>
 
-                <p class="bar-caption">Share of expected loss dollars</p>
+                <p class="bar-caption">Expected loss shares</p>
                 <div class="share-bar" aria-hidden="true">
                   <div class="share-seg seg-primary" id="bar-primary" data-layer-seg="primary" style="width: 61.71%"></div>
                   <div class="share-seg seg-excess" id="bar-excess" data-layer-seg="excess" style="width: 29.65%"></div>
@@ -583,8 +578,8 @@
               <p class="method-footnote">Synthetic claims average $100,000. Losses exclude claim expenses, treaty adjustments and pricing loads. Figures are rounded.</p>
             </details>
             <div class="lab-meta-links">
-              <a class="text-link" href="https://github.com/SinisterRob/SinisterRob.github.io/blob/main/src/excess_layers.rs" target="_blank" rel="noopener noreferrer" data-track="rust-source">Rust model source ↗</a>
-              <a class="text-link" href="https://digital.casact.org/issue/may-june-2026/#increased-limit-factors-a-modified-riebesell-form" target="_blank" rel="noopener noreferrer" data-track="cas-actuarial-review">Related reading · Modified Riebesell factors ↗</a>
+              <a class="text-link" href="https://github.com/SinisterRob/SinisterRob.github.io/blob/main/src/excess_layers.rs" target="_blank" rel="noopener noreferrer" data-track="rust-source">Rust source ↗</a>
+              <a class="text-link" href="https://digital.casact.org/issue/may-june-2026/#increased-limit-factors-a-modified-riebesell-form" target="_blank" rel="noopener noreferrer" data-track="cas-actuarial-review">Modified Riebesell factors ↗</a>
             </div>
           </div>
         </article>
@@ -595,7 +590,7 @@
             <div class="wrap">
               <div class="lab-heading">
                 <h2 id="reserving-title" class="lab-title-display">Loss reserving</h2>
-                <p class="lab-subtitle">How much loss is still to come? Compare chain ladder, Bornhuetter–Ferguson (BF) and Cape Cod on published triangles.</p>
+                <p class="lab-subtitle">Compare chain ladder, Bornhuetter–Ferguson (BF) and Cape Cod.</p>
               </div>
 
               <article class="lab-shell" id="reserving-lab">
@@ -606,7 +601,7 @@
                   <p class="mini" id="reserve-mini">IBNR · $52.1M</p>
                   <div class="lab-controls-bar is-reserving-bar">
                     <div class="control-group preset-group">
-                      <span class="control-label" id="res-dataset-label">Benchmark triangle</span>
+                      <span class="control-label" id="res-dataset-label">Triangle</span>
                       <div class="segmented compact" role="group" aria-labelledby="res-dataset-label">
                         <button type="button" data-res-dataset="raa" aria-pressed="true" title="Mack (1993) RAA 10×10 GL reinsurance incurred ($000s)" disabled>RAA</button>
                         <button type="button" data-res-dataset="genins" aria-pressed="false" title="Taylor & Ashe / England & Verrall 10×10 GenIns paid" disabled>GenIns</button>
@@ -625,14 +620,13 @@
                       </div>
                       <div class="range-ends">
                         <button type="button" class="tick-btn" data-tail-jump="1.00" aria-label="Set tail factor to 1.00" disabled>1.00×</button>
-                        <span class="layer-shorthand" id="res-triangle-meta">10 × 10 triangle</span>
                         <button type="button" class="tick-btn" data-tail-jump="1.20" aria-label="Set tail factor to 1.20" disabled>1.20×</button>
                       </div>
                     </div>
 
                     <div class="control-group tail-group">
                       <div class="range-label">
-                        <span class="control-label" id="res-method-label">Reserving method</span>
+                        <span class="control-label" id="res-method-label">Method</span>
                         <span class="tail-sigma" id="res-method-sub">Chain Ladder</span>
                         <span class="res-elr-inline" id="res-elr-wrap" hidden>
                           <label class="res-elr-label" for="res-elr-input">ELR</label>
@@ -651,7 +645,7 @@
                   </div>
 
                   <p class="notice" id="elr-error" role="status"></p>
-                  <p class="finding" id="reserve-story">RAA · Incurred loss in $000s. The reserve measures future development on reported losses.</p>
+                  <p class="finding" id="reserve-story">RAA · Incurred ($000s). IBNR includes changes on known claims.</p>
                   <dl class="kpi-strip" aria-label="Reserving key results">
               <div class="kpi-tile is-accent">
                 <dt><span class="kpi-title"><span id="reserve-label">IBNR</span> <button type="button" class="info-tip" aria-haspopup="dialog" aria-label="IBNR" data-tip="Estimated ultimate less reported incurred loss, including development on known claims.">?</button></span>
@@ -680,7 +674,6 @@
                       <div class="chart-panel-head">
                         <div class="chart-head-left">
                           <span class="mono-label" id="res-chart-label">Ultimate by AY · RAA</span>
-                          <span class="chart-note" id="res-chart-hint"></span>
                         </div>
                         <div class="segmented compact" role="group" aria-label="Reserving chart view">
                           <button type="button" data-res-view="ultimate" aria-pressed="true" disabled>Ultimate</button>
@@ -697,7 +690,7 @@
                     <div class="ledger-panel">
                       <div class="ledger-panel-head">
                         <span class="mono-label" id="runoff-title">Incurred emergence</span>
-                        <span class="chart-note" id="res-cf-basis">Annual change split evenly over two half-years</span>
+                        <span class="chart-note" id="res-cf-basis">Equal half-year splits</span>
                       </div>
                       <table class="layer-table cf-table" aria-label="Projected incurred development by period">
                         <thead>
@@ -736,7 +729,7 @@
                         </tbody>
                       </table>
 
-                      <p class="bar-caption">Share in each period · rounded</p>
+                      <p class="bar-caption">Share by period</p>
                       <div class="share-bar" aria-hidden="true">
                         <div class="share-seg seg-cf-1" id="res-bar-m6" data-res-seg="m6" style="width: 16.8%">17%</div>
                         <div class="share-seg seg-cf-2" id="res-bar-m12" data-res-seg="m12" style="width: 16.8%">17%</div>
@@ -744,7 +737,7 @@
                         <div class="share-seg seg-cf-4" id="res-bar-m18p" data-res-seg="m18p" style="width: 53.9%">54%</div>
                       </div>
                       <p class="plot-note" id="runoff-key">0–6 mo 16.8% · 6–12 mo 16.8% · 12–18 mo 12.5% · 18+ mo 53.9%</p>
-                      <p class="simulation-check" id="res-meta-check">Incurred changes include case reserve revisions.</p>
+                      <p class="simulation-check" id="res-meta-check">Incurred development includes case revisions. Payment timing may differ.</p>
                     </div>
                   </div>
 
@@ -755,13 +748,13 @@
 
                 <div class="lab-footer">
                   <details class="method-drawer" id="res-audit" hidden>
-                    <summary>Check the calculation by accident year</summary>
+                    <summary>Accident year calculations</summary>
                     <p id="res-worked" class="method-note"></p>
                     <p id="premium-note" class="method-note"></p>
                     <div id="res-tables"></div>
                   </details>
                   <details class="method-drawer" id="reserving-method-drawer">
-                    <summary id="reserving-method-toggle">Reserving methods &amp; benchmark datasets</summary>
+                    <summary id="reserving-method-toggle">Methods &amp; datasets</summary>
                     <div class="method-grid">
                       <div class="method-col">
                         <h3>Chain Ladder &amp; Mack (1993)</h3>
@@ -788,10 +781,10 @@
                     <p class="method-footnote">RAA and GenIns use illustrative earned premiums. BF applies one selected expected loss ratio (ELR) to every year. Cape Cod estimates the ELR from observed losses and used-up premium. Published data are historical examples.</p>
                   </details>
                   <div class="lab-meta-links">
-                    <a class="text-link" href="https://github.com/SinisterRob/reserving-kernels/blob/main/docs/examples/mack-chain-ladder-raa.md">Worked RAA example ↗</a>
+                    <a class="text-link" href="https://github.com/SinisterRob/reserving-kernels/blob/main/docs/examples/mack-chain-ladder-raa.md">RAA example ↗</a>
                     <a class="text-link" href="https://www.casact.org/sites/default/files/2021-03/5_Friedland.pdf#page=148">US Auto premiums ↗</a>
                     <a class="text-link" href="https://github.com/SinisterRob/reserving-kernels" target="_blank" rel="noopener noreferrer" data-track="reserving-kernels">reserving-kernels ↗</a>
-                    <a class="text-link" href="https://github.com/SinisterRob/reserving-kernels/blob/main/docs/SOURCES.md" target="_blank" rel="noopener noreferrer" data-track="reserving-sources">Equation traceability ↗</a>
+                    <a class="text-link" href="https://github.com/SinisterRob/reserving-kernels/blob/main/docs/SOURCES.md" target="_blank" rel="noopener noreferrer" data-track="reserving-sources">Formula sources ↗</a>
                   </div>
                 </div>
               </article>

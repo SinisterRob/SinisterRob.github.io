@@ -261,7 +261,6 @@ function renderUltimateChart(svg, plotWidth, { reported, reserves, se, unitScale
     ${bars}
     <text class="chart-text is-attachment" x="${left}" y="17">■ ${basis.observed}</text>
     <text class="chart-text is-active" x="${left + 90}" y="17">■ ${basis.remaining}</text>`;
-  return yMax;
 }
 
 function renderPatternChart(svg, plotWidth, { cdfs, tail, ds, basis }) {
@@ -465,18 +464,16 @@ function initReservingLab(exports) {
     const ultimate = chartView === 'ultimate';
     byId('res-chart-label').textContent = `${ultimate ? 'Ultimate by year' : 'Development'} · ${ds.name}`;
     if (ultimate) {
-      const max = renderUltimateChart(svg, plotWidth, {
+      renderUltimateChart(svg, plotWidth, {
         reported, reserves: resArr, se: cl ? seArr : [], unitScale: ds.unitScale, ds, basis, clUltimate,
       });
-      byId('res-chart-hint').textContent = `Axis top ${fmtAxisCurrency(max,ds.unitScale)} · auto`;
       const negative = seArr.some((v,i) => v > reported[i]+resArr[i]);
       byId('res-plot-note').textContent = cl
-        ? 'Whiskers show ±1 Mack prediction SE at a fixed tail.' + (negative ? ' A negative lower endpoint shows the size of the error, not a payment forecast.' : ' This is not a confidence interval.')
-        : 'Point estimates only. Mack uncertainty applies to chain ladder.';
+        ? 'Whiskers show ±1 Mack SE at a fixed tail.' + (negative ? ' Negative endpoints reflect uncertainty.' : ' These are not confidence limits.')
+        : 'Mack SE applies only to chain ladder.';
     } else {
       renderPatternChart(svg, plotWidth, {cdfs: cdfArr, tail, ds, basis});
-      byId('res-chart-hint').textContent = `Share ${basis.verb} by age`;
-      byId('res-plot-note').textContent = `${fmtPct(1 / cdfArr[0])} ${basis.verb} at 12 months and ${fmtPct(1 / cdfArr.at(-1))} at 120 months with a ${fmtFactor(tail)} tail.`;
+      byId('res-plot-note').textContent = `${fmtPct(1 / cdfArr[0])} ${basis.verb} by 12 months · ${fmtPct(1 / cdfArr.at(-1))} by 120 months.`;
     }
   }
 
@@ -523,16 +520,22 @@ function initReservingLab(exports) {
     byId('risk-sub').textContent = cl ? `CV ${fmtPct(totalSe / totalRes)}` : isBf ? 'All years' : 'Used-up premium';
     byId('res-unreported').textContent = fmtPct(totalRes / totalUlt);
     byId('reserve-mini').textContent = `${basis.title} · ${money(totalRes)}`;
-    const inputBasis = `${ds.name} · ${ds.paid ? 'Paid' : 'Incurred'} triangle in ${ds.unitScale === 1000 ? '$000s' : 'dollars'}`;
-    const source = ds.startYear ? '1998–2007 · Industry premium' : 'Illustrative premium for BF and Cape Cod';
-    byId('reserve-story').textContent = `${inputBasis} · ${source}. ${ds.paid ? 'Unpaid includes case reserves and IBNR.' : 'IBNR includes future changes on known claims.'}`;
+    const inputBasis = `${ds.name} · ${ds.paid ? 'Paid' : 'Incurred'} (${ds.unitScale === 1000 ? '$000s' : 'dollars'})`;
+    const source = ds.startYear ? '1998–2007 industry premiums' : 'Illustrative premiums';
+    const context = cl ? inputBasis : `${inputBasis} · ${source}`;
+    const meaning = ds.paid ? 'Unpaid includes case reserves and IBNR.' : 'IBNR includes changes on known claims.';
+    byId('reserve-story').textContent = `${context}. ${meaning}`;
     const diff = totalRes - baseline;
-    const delta = Math.abs(diff) < 0.00001 ? 'Baseline ·' : `${money(Math.abs(diff))} (${fmtPct(Math.abs(diff)/baseline)}) ${diff > 0 ? 'higher' : 'lower'}`;
-    byId('reserve-compare').textContent = `${delta}${delta === 'Baseline ·' ? '' : ' versus'} ${cl ? 'chain ladder without a tail' : 'chain ladder at the same tail'} (${money(baseline)}). ` +
-      (cl ? `Each 0.01 of tail adds ${money(totalUlt/tail*0.01)} to this reserve.` : `The youngest year is ${fmtPct(1/cdfArr[0])} ${basis.verb}. ${METHOD_SHORT[method]} applies the expected loss ratio to the remaining share of premium.`);
+    const change = Math.abs(diff) < 0.00001
+      ? 'Matches'
+      : `${money(Math.abs(diff))} (${fmtPct(Math.abs(diff) / baseline)}) ${diff > 0 ? 'above' : 'below'}`;
+    const sensitivity = `Each 0.01 increase in the tail adds ${money(totalUlt / tail * 0.01)}.`;
+    byId('reserve-compare').textContent = cl
+      ? tail === 1 ? sensitivity : `${change} the reserve without a tail (${money(baseline)}). ${sensitivity}`
+      : `${change} chain ladder (${money(baseline)}) at this tail. Youngest year · ${fmtPct(1 / cdfArr[0])} ${basis.verb}.`;
     byId('runoff-title').textContent = ds.paid ? 'Payment runoff' : 'Incurred emergence';
     document.querySelector('.cf-table').setAttribute('aria-label', byId('runoff-title').textContent + ' by period');
-    byId('res-meta-check').textContent = ds.paid ? 'Illustrative payments. The last period includes all later runoff.' : 'Case reserve changes count here. These amounts are not a payment schedule.';
+    byId('res-meta-check').textContent = ds.paid ? 'Illustrative payments. The final period covers all later runoff.' : 'Includes case revisions. This is not a payment schedule.';
     const cf = computeCashFlows(n, resArr, cdfArr);
     byId('runoff-key').textContent = cf.rows.map((row,i) =>
       `${['0–6','6–12','12–18','18+'][i]} mo ${fmtPct(row.inc / cf.total)}`).join(' · ');
@@ -555,7 +558,7 @@ function initReservingLab(exports) {
 
     draw();
     if (audit.open) showAudit(result, method);
-    const description = `${inputBasis} · ${source} · ${METHOD_NAMES[method]} · tail ${fmtFactor(tail)}${cl ? ' · Mack SE conditional on fixed tail' : ' · ELR ' + (isBf ? bfElrLabel : fmtPct(ccElr))} · Illustrative development, linear half-years.`;
+    const description = `${context} · ${METHOD_NAMES[method]} · tail ${fmtFactor(tail)}${cl ? ' · Mack SE conditional on fixed tail' : ' · ELR ' + (isBf ? bfElrLabel : fmtPct(ccElr))} · Illustrative development, linear half-years.`;
     updateScenario(1, {
       data: datasetKey === 'raa' ? null : datasetKey, method: cl ? null : method,
       tail: tail === 1 ? null : tail, elr: bfElr === ds.aPrioriElr ? null : fmtElrInput(bfElr),

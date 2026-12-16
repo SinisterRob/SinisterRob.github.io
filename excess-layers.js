@@ -1095,8 +1095,8 @@ function showModel(exports) {
       lastPlot = renderSeverity(svg, plotWidth, curves, tailPeaks, survival ? activeExceedanceProb : activeDensity, tail, attach, limit, survival);
       chartTitleLabel.textContent = survival ? 'Chance of exceeding' : 'Claim density';
       note.textContent = survival
-        ? 'The shaded area between the markers equals expected layer loss per claim. The plot ends at $1M.'
-        : `${chance(activeExceedanceProb(tail,attach)-activeExceedanceProb(tail,limit))} of claims end between the markers. Area measures probability. Density rescales by peak and stops at $1M.`;
+        ? 'Shaded area = expected layer loss per claim. Plot ends at $1M.'
+        : `${chance(activeExceedanceProb(tail,attach)-activeExceedanceProb(tail,limit))} of claims fall between the markers. Density scales to its peak and stops at $1M.`;
     }
   }
 
@@ -1167,15 +1167,12 @@ function showModel(exports) {
     toInput.removeAttribute('aria-invalid');
 
     byId('layer-shorthand').textContent = shorthand;
-    byId('attach-value').textContent = compactDollars(attach);
-    byId('top-value').textContent = compactDollars(limit);
     attachSlider.setAttribute('aria-valuetext', dollars.format(attach));
     limitSlider.setAttribute('aria-valuetext', dollars.format(limit));
 
     byId('primary-range').textContent = `$0–${compactDollars(attach)}`;
     byId('excess-range').textContent = `${compactDollars(attach)}–${compactDollars(limit)}`;
     byId('above-range').textContent = `>${compactDollars(limit)}`;
-    byId('tail-sigma').textContent = TAILS[tail];
     if (bodyShapeLabel) {
       bodyShapeLabel.textContent = BODIES[body];
     }
@@ -1209,7 +1206,7 @@ function showModel(exports) {
     byId('pct-excess').textContent = chance(excess / GROUND_UP_MEAN);
     byId('pct-above').textContent = chance(above / GROUND_UP_MEAN);
     byId('layer-mini').textContent = `${money(excess)} per claim · ILF ${ratio(ilf)}`;
-    byId('layer-story').textContent = `${chance(pAtt)} of claims reach this layer, with an average payment of ${money(avgHit)} when triggered. ${chance(pTop)} of all claims exhaust the ${compactDollars(width)} limit.`;
+    byId('layer-story').textContent = `${chance(pAtt)} of claims reach the layer. ${chance(pTop)} exhaust the ${compactDollars(width)} limit.`;
     const spliced = model === 'spliced';
     const splice = spliced ? spThreshold(body,tail) : 0;
     byId('severity-title').textContent = spliced ? 'Gamma–Pareto splice' : 'Lognormal severity';
