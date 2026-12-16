@@ -89,15 +89,7 @@ def build_reserving_html(src_html: str) -> str:
     )
     assert n == 1, "Failed to replace twitter:description"
 
-    # 2. Rewrite relative asset paths to parent directory
-    for attr in ("href", "src"):
-        html = re.sub(
-            rf'({attr}=")(?!(?:https?:|mailto:|tel:|data:|#|/|\.\./))([^"]+)"',
-            r'\1../\2"',
-            html,
-        )
-
-    # 3. Tailor WebPage JSON-LD node to /reserving/
+    # 2. Tailor WebPage JSON-LD node to /reserving/
     html = html.replace(
         '"@id": "https://sinisterrob.github.io/#webpage",\n        "url": "https://sinisterrob.github.io/",',
         f'"@id": "{RES_URL}#webpage",\n        "url": "{RES_URL}",',

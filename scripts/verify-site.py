@@ -43,43 +43,26 @@ def check_html(failures: list[str]) -> set[str]:
     if broken_anchors:
         failures.append(f"Broken internal #anchor links in index.html: {sorted(set(broken_anchors))}")
 
-    local_refs = re.findall(r'\b(?:href|src)="([^"#][^"]*)"', html)
-    missing_files = sorted(
-        {
-            ref
-            for ref in local_refs
-            if not ref.startswith(("http://", "https://", "mailto:", "tel:", "data:", "//"))
-            and not (ROOT / ref.split("?", 1)[0]).exists()
-        }
-    )
-    if missing_files:
-        failures.append(f"Missing local asset references in index.html: {missing_files}")
+    # The document URL changes in place when the selected tab changes.
+    # A relative icon or lazy resource could resolve under either pathname.
+    for ref in re.findall(r'\b(?:href|src)="([^"#][^"]*)"', html):
+        if ref.startswith(("http://", "https://", "mailto:", "tel:", "data:", "//")):
+            continue
+        if not ref.startswith("/"):
+            failures.append(f"Asset URL depends on the active lab: {ref}")
+        elif not (ROOT / ref[1:].split("?", 1)[0]).is_file():
+            failures.append(f"Missing local asset: {ref}")
 
     for folder in (ROOT, ROOT / "reserving"):
         preview = folder / "og-image.png"
         if not preview.is_file() or preview.read_bytes()[16:24] != (1200).to_bytes(4, "big") + (630).to_bytes(4, "big"):
             failures.append(f"Missing or incorrectly sized 1200×630 preview: {preview}")
 
-    res_page = ROOT / "reserving" / "index.html"
     gen_script = ROOT / "scripts" / "generate-reserving-page.py"
     if gen_script.exists():
         sync = subprocess.run([sys.executable, str(gen_script), "--check"], capture_output=True, text=True)
         if sync.returncode != 0:
             failures.append(sync.stderr.strip() or "reserving/index.html is out of sync with index.html")
-    if res_page.exists():
-        res_html = res_page.read_text(encoding="utf-8")
-        res_refs = re.findall(r'\b(?:href|src)="([^"#][^"]*)"', res_html)
-        res_missing = sorted(
-            {
-                ref
-                for ref in res_refs
-                if not ref.startswith(("http://", "https://", "mailto:", "tel:", "data:", "//"))
-                and not (res_page.parent / ref.split("?", 1)[0]).resolve().exists()
-            }
-        )
-        if res_missing:
-            failures.append(f"Missing local asset references in reserving/index.html: {res_missing}")
-
     return id_set
 
 
@@ -316,6 +299,8 @@ def run_browser_checks(failures: list[str]) -> None:
                     failures.append(f"Unexpected focus order at {selector}")
             if page.url != base_url + "/reserving/" or page.is_visible("#slide-ilf"):
                 failures.append("Active panel and canonical route disagree")
+            if page.eval_on_selector('link[rel="icon"]', "icon => icon.href") != base_url + "/favicon.svg":
+                failures.append("Tab switch changed favicon URL")
             if not page.evaluate("""() => {
                 const bars = document.querySelectorAll('.chart-bar-group');
                 if (bars.length !== 10) return false;
