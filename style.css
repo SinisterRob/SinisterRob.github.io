@@ -2338,6 +2338,11 @@ code {
   }
 }
 
+@media (56rem < width <= 64rem) {
+  .site-nav { column-gap: .65rem; }
+  .header-inner, .header-right { gap: .8rem; }
+}
+
 @media (max-width: 56rem) {
   html {
     scroll-padding-top: 4.5rem;

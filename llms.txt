@@ -27,6 +27,24 @@
 - [reserving-kernels](https://github.com/SinisterRob/reserving-kernels): Pure-Rust actuarial loss-reserving, Mack standard error, Merz–Wüthrich 1-year CDR, ODP bootstrap, portfolio dependence, and Euler/Myers–Read capital allocation crate grounded in primary CAS/ASTIN literature.
 - [pricing-kernels](https://github.com/SinisterRob/pricing-kernels): Pure-Rust commercial-lines ratemaking, IRLS GLMs, Bühlmann–Straub credibility, NCCI/ISO experience & retrospective rating, ILFs, MBBEFD reinsurance exposure curves, and Panjer/FFT underwriting-risk capital crate grounded in CAS/ASTIN literature.
 
+## Rust libraries and worked examples
+
+- [JSON catalog](https://sinisterrob.github.io/kernels/catalog.json) includes exact versions, runnable Rust and expected output.
+- [Actuarial and Bayesian libraries in Rust](https://sinisterrob.github.io/kernels/)
+- [Loss reserving in Rust · reserving-kernels](https://sinisterrob.github.io/kernels/reserving/)
+- [Insurance pricing in Rust · pricing-kernels](https://sinisterrob.github.io/kernels/pricing/)
+- [Bayesian transfer learning in Rust · bayesian-transfer-kernels](https://sinisterrob.github.io/kernels/bayesian-transfer/)
+- [Portfolio risk in Rust · actuarial-core](https://sinisterrob.github.io/kernels/actuarial-core/)
+- [Mack chain ladder in Rust](https://sinisterrob.github.io/methods/mack-chain-ladder/)
+- [One-year claims development result in Rust](https://sinisterrob.github.io/methods/one-year-cdr/)
+- [Increased limits factors in Rust](https://sinisterrob.github.io/methods/increased-limits-factors/)
+- [Expected loss in an excess layer in Rust](https://sinisterrob.github.io/methods/excess-layer/)
+- [Gaussian transfer learning in Rust](https://sinisterrob.github.io/methods/gaussian-transfer/)
+- [Poisson counts and waiting times in Rust](https://sinisterrob.github.io/methods/poisson-waiting-times/)
+- [Normalized power priors in Rust](https://sinisterrob.github.io/methods/normalized-power-prior/)
+- [Kalman filtering and smoothing in Rust](https://sinisterrob.github.io/methods/kalman-smoothing/)
+- [Euler allocation of tail value at risk in Rust](https://sinisterrob.github.io/methods/euler-tvar/)
+
 ## Community
 
 - CAS Student Central: Summer Program Mentor (2020–Present) and University Liaison (2022–2023).

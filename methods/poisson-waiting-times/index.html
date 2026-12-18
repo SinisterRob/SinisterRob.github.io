@@ -1,0 +1,117 @@
+<!doctype html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Poisson counts and waiting times in Rust | Robert Jurgens, FCAS</title>
+  <meta name="description" content="Can event counts and waiting times update the same unknown rate? Worked example using bayesian-transfer-kernels.">
+  <link rel="canonical" href="https://sinisterrob.github.io/methods/poisson-waiting-times/">
+  <link rel="icon" href="/favicon.svg">
+  <link rel="alternate" type="application/json" href="/kernels/catalog.json" title="Rust methods and examples">
+  <meta property="og:title" content="Poisson counts and waiting times in Rust | Robert Jurgens, FCAS">
+  <meta property="og:description" content="Can event counts and waiting times update the same unknown rate? Worked example using bayesian-transfer-kernels.">
+  <meta property="og:url" content="https://sinisterrob.github.io/methods/poisson-waiting-times/">
+  <meta property="og:type" content="website">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=Inter:wght@400;500;600&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;1,6..72,400&display=swap">
+
+  <!-- Prevent dark-mode flash, handle owner exclusion toggle, and filter automated bot telemetry -->
+  <script>
+    (function () {
+      try {
+        var params = new URLSearchParams(location.search);
+        var ignore = params.get('umami_ignore');
+        if (ignore === '1' || ignore === 'true') {
+          localStorage.setItem('umami.disabled', '1');
+        } else if (ignore === '0' || ignore === 'false') {
+          localStorage.removeItem('umami.disabled');
+        }
+        if (ignore !== null && history.replaceState) {
+          params.delete('umami_ignore');
+          var q = params.toString();
+          history.replaceState(null, '', location.pathname + (q ? '?' + q : '') + location.hash);
+        }
+        var saved = localStorage.getItem('rj-theme');
+        var dark = saved === 'dark' || (saved !== 'light' && window.matchMedia('(prefers-color-scheme: dark)').matches);
+        if (dark) {
+          document.documentElement.dataset.theme = 'dark';
+          var m = document.querySelector('meta[name="theme-color"]');
+          if (m) m.content = '#0e1013';
+        }
+      } catch (e) {}
+      window.umamiBeforeSend = function (type, payload) {
+        var dbg = location.search.indexOf('debug_analytics') !== -1;
+        if (!dbg && navigator.webdriver) return false;
+        if (payload && typeof payload.url === 'string') {
+          try {
+            var u = new URL(payload.url, location.origin);
+            ['fbclid', 'gclid', 'mc_cid', 'mc_eid', 'igshid', 'si', 'umami_ignore', 'debug_analytics'].forEach(function (k) {
+              u.searchParams.delete(k);
+            });
+            payload.url = u.pathname;
+          } catch (e) {}
+        }
+        return payload;
+      };
+    })();
+  </script>
+
+  <link rel="stylesheet" href="/style.css?v=20261218a">
+  <script defer src="https://cloud.umami.is/script.js" data-website-id="243f7a71-e9b3-4152-a72c-cc99fc4e9788" data-domains="sinisterrob.github.io" data-exclude-hash="true" data-performance="true" data-errors="true" data-environment="production" data-before-send="umamiBeforeSend"></script>
+  <link rel="stylesheet" href="/reference.css">
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "url": "https://sinisterrob.github.io/methods/poisson-waiting-times/", "name": "Poisson counts and waiting times in Rust", "description": "Can event counts and waiting times update the same unknown rate? Worked example using bayesian-transfer-kernels.", "author": {"@type": "Person", "name": "Robert Jurgens", "url": "https://sinisterrob.github.io/"}}</script>
+  <script src="/reference.js" defer></script>
+</head>
+<body class="reference">
+  <a class="skip-link" href="#main">Skip to content</a>
+  <header class="site-header">
+    <div class="wrap header-inner">
+      <a class="brand" href="/" aria-label="Robert Jurgens, FCAS home"><span class="monogram">RJ</span>
+        <span class="brand-text"><span class="brand-name">Robert Jurgens</span><span class="brand-cred">FCAS</span></span>
+      </a>
+      <nav aria-label="Main"><a href="/#lab">Labs</a><a href="/kernels/">Kernels</a><button id="theme" hidden>Theme</button></nav>
+    </div>
+  </header>
+  <main id="main" class="wrap" tabindex="-1">
+<div class="crumb"><a href="/kernels/">All kernels</a> / <a href="/kernels/bayesian-transfer/">Bayesian transfer learning</a></div>
+<h1>Poisson counts and waiting times</h1><p class="lead">Can event counts and waiting times update the same unknown rate?</p>
+<div class="columns"><article>
+
+<h2>Worked example</h2>
+<p>Start with a Gamma prior of shape 2 and rate 3. Observe four events in two time units, then two complete, independent waiting times of 0.25 and 0.75 units.</p>
+<div class="formula">Gamma(2 + 4 + 2, 3 + 2 + 1) = Gamma(8, 6)</div>
+<p>Under a homogeneous Poisson process, each event increments shape and time at risk increments rate. The posterior expected count in the next unit is 8 / 6. Mixing over the uncertain rate raises the predictive variance above the mean.</p>
+<h2>What to watch for</h2><p>Use a common time unit and disjoint windows. If the waiting times came from the same four events, this calculation would duplicate evidence.</p>
+<h2 id="rust">Run it in Rust</h2>
+<p>From an empty directory with Rust 1.97 or later, run these commands.</p>
+<pre><code>cargo new --bin poisson-waiting-times
+cd poisson-waiting-times
+cargo add bayesian-transfer-kernels@=0.2.0</code></pre>
+<p>Replace <code>src/main.rs</code> with this example.</p>
+<div class="code-head"><code>src/main.rs</code><button id="copy" hidden>Copy code</button></div>
+<pre class="source" tabindex="0" aria-label="Rust source"><code id="snippet">use bayesian_transfer_kernels::prelude::*;
+
+fn main() -&gt; std::result::Result&lt;(), Box&lt;dyn std::error::Error&gt;&gt; {
+    let counts = GammaPoisson::new(2., 3.)?
+        .update(&amp;Count { events: 4, exposure: 2. })?;
+    let waits = SharedRate.transfer(&amp;counts)?.prior;
+    let fit = waits.batch(&amp;[0.25, 0.75])?;
+    let next = SharedRate.transfer(&amp;fit)?.prior;
+    let (mean, var) = next.count_moments(1.)?;
+    println!(&quot;Mean {mean:.4} | Variance {var:.4}&quot;);
+    Ok(())
+}</code></pre>
+<p>Run <code>cargo run --locked --quiet</code>. The default inputs give</p>
+<pre><code>Mean 1.3333 | Variance 1.5556</code></pre>
+<h2>Further reading</h2><p><a href="https://github.com/SinisterRob/bayesian-transfer-kernels/blob/v0.2.0/docs/THEORY.md">Shared rate · Model assumptions ↗</a></p>
+</article><aside>
+  <span class="eyebrow">Rust library</span><h2><a href="/kernels/bayesian-transfer/">bayesian-transfer-kernels</a></h2>
+  <p>Version 0.2.0</p><code>SharedRate::transfer</code>
+  <div class="resources"><a href="https://github.com/SinisterRob/bayesian-transfer-kernels">GitHub ↗</a><a href="https://crates.io/crates/bayesian-transfer-kernels">crates.io ↗</a><a href="https://docs.rs/bayesian-transfer-kernels/0.2.0/">API docs ↗</a><a href="/methods/gaussian-transfer/">Interactive demo →</a><a href="https://github.com/SinisterRob/bayesian-transfer-kernels#performance">Benchmark chart ↗</a></div>
+  <a href="#rust">Jump to code ↓</a>
+</aside></div>
+  </main>
+  <footer class="wrap"><a href="/">Robert Jurgens, FCAS</a><a href="/kernels/catalog.json">Method catalog (JSON)</a><a href="https://github.com/SinisterRob/">GitHub ↗</a></footer>
+</body>
+</html>

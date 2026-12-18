@@ -1,0 +1,115 @@
+<!doctype html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Increased limits factors in Rust | Robert Jurgens, FCAS</title>
+  <meta name="description" content="How much does expected loss increase when a policy limit rises from $500,000 to $1 million? Worked example using pricing-kernels.">
+  <link rel="canonical" href="https://sinisterrob.github.io/methods/increased-limits-factors/">
+  <link rel="icon" href="/favicon.svg">
+  <link rel="alternate" type="application/json" href="/kernels/catalog.json" title="Rust methods and examples">
+  <meta property="og:title" content="Increased limits factors in Rust | Robert Jurgens, FCAS">
+  <meta property="og:description" content="How much does expected loss increase when a policy limit rises from $500,000 to $1 million? Worked example using pricing-kernels.">
+  <meta property="og:url" content="https://sinisterrob.github.io/methods/increased-limits-factors/">
+  <meta property="og:type" content="website">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=Inter:wght@400;500;600&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;1,6..72,400&display=swap">
+
+  <!-- Prevent dark-mode flash, handle owner exclusion toggle, and filter automated bot telemetry -->
+  <script>
+    (function () {
+      try {
+        var params = new URLSearchParams(location.search);
+        var ignore = params.get('umami_ignore');
+        if (ignore === '1' || ignore === 'true') {
+          localStorage.setItem('umami.disabled', '1');
+        } else if (ignore === '0' || ignore === 'false') {
+          localStorage.removeItem('umami.disabled');
+        }
+        if (ignore !== null && history.replaceState) {
+          params.delete('umami_ignore');
+          var q = params.toString();
+          history.replaceState(null, '', location.pathname + (q ? '?' + q : '') + location.hash);
+        }
+        var saved = localStorage.getItem('rj-theme');
+        var dark = saved === 'dark' || (saved !== 'light' && window.matchMedia('(prefers-color-scheme: dark)').matches);
+        if (dark) {
+          document.documentElement.dataset.theme = 'dark';
+          var m = document.querySelector('meta[name="theme-color"]');
+          if (m) m.content = '#0e1013';
+        }
+      } catch (e) {}
+      window.umamiBeforeSend = function (type, payload) {
+        var dbg = location.search.indexOf('debug_analytics') !== -1;
+        if (!dbg && navigator.webdriver) return false;
+        if (payload && typeof payload.url === 'string') {
+          try {
+            var u = new URL(payload.url, location.origin);
+            ['fbclid', 'gclid', 'mc_cid', 'mc_eid', 'igshid', 'si', 'umami_ignore', 'debug_analytics'].forEach(function (k) {
+              u.searchParams.delete(k);
+            });
+            payload.url = u.pathname;
+          } catch (e) {}
+        }
+        return payload;
+      };
+    })();
+  </script>
+
+  <link rel="stylesheet" href="/style.css?v=20261218a">
+  <script defer src="https://cloud.umami.is/script.js" data-website-id="243f7a71-e9b3-4152-a72c-cc99fc4e9788" data-domains="sinisterrob.github.io" data-exclude-hash="true" data-performance="true" data-errors="true" data-environment="production" data-before-send="umamiBeforeSend"></script>
+  <link rel="stylesheet" href="/reference.css">
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "url": "https://sinisterrob.github.io/methods/increased-limits-factors/", "name": "Increased limits factors in Rust", "description": "How much does expected loss increase when a policy limit rises from $500,000 to $1 million? Worked example using pricing-kernels.", "author": {"@type": "Person", "name": "Robert Jurgens", "url": "https://sinisterrob.github.io/"}}</script>
+  <script src="/reference.js" defer></script>
+</head>
+<body class="reference">
+  <a class="skip-link" href="#main">Skip to content</a>
+  <header class="site-header">
+    <div class="wrap header-inner">
+      <a class="brand" href="/" aria-label="Robert Jurgens, FCAS home"><span class="monogram">RJ</span>
+        <span class="brand-text"><span class="brand-name">Robert Jurgens</span><span class="brand-cred">FCAS</span></span>
+      </a>
+      <nav aria-label="Main"><a href="/#lab">Labs</a><a href="/kernels/">Kernels</a><button id="theme" hidden>Theme</button></nav>
+    </div>
+  </header>
+  <main id="main" class="wrap" tabindex="-1">
+<div class="crumb"><a href="/kernels/">All kernels</a> / <a href="/kernels/pricing/">Insurance pricing</a></div>
+<h1>Increased limits factors</h1><p class="lead">How much does expected loss increase when a policy limit rises from $500,000 to $1 million?</p>
+<div class="columns"><article>
+
+<h2>Worked example</h2>
+<p>Assume ground-up losses follow a Lomax distribution with shape 2.2 and scale $150,000. Hold claim frequency constant and assume no deductible.</p>
+<div class="formula">ILF = $114,151.19 ÷ $103,485.88</div>
+<p>Integrate the survival probability up to each limit to get the limited expected value. Dividing the higher value by the base value gives a factor of 1.1031, or about 10.31% more expected loss.</p>
+<h2>What to watch for</h2><p>The factor applies to the loss component. Expenses, risk loads and changes in the mix of policyholders can change the premium ratio.</p>
+<h2 id="rust">Run it in Rust</h2>
+<p>From an empty directory with Rust 1.97 or later, run these commands.</p>
+<pre><code>cargo new --bin increased-limits-factors
+cd increased-limits-factors
+cargo add pricing-kernels@=0.4.3</code></pre>
+<p>Replace <code>src/main.rs</code> with this example.</p>
+<div class="code-head"><code>src/main.rs</code><button id="copy" hidden>Copy code</button></div>
+<pre class="source" tabindex="0" aria-label="Rust source"><code id="snippet">use pricing_kernels::prelude::*;
+
+fn main() -&gt; std::result::Result&lt;(), Box&lt;dyn std::error::Error&gt;&gt; {
+    let loss = SeverityDistribution::Lomax {
+        alpha: 2.2, theta: 150_000.0,
+    };
+    let ilf = loss.increased_limits_factor(1_000_000., 500_000.)?;
+    println!(&quot;ILF {ilf:.4}&quot;);
+    Ok(())
+}</code></pre>
+<p>Run <code>cargo run --locked --quiet</code>. The default inputs give</p>
+<pre><code>ILF 1.1031</code></pre>
+<h2>Further reading</h2><p><a href="https://github.com/SinisterRob/pricing-kernels/blob/main/docs/SOURCES.md">Severity and limit factors · Pricing references ↗</a></p>
+</article><aside>
+  <span class="eyebrow">Rust library</span><h2><a href="/kernels/pricing/">pricing-kernels</a></h2>
+  <p>Version 0.4.3</p><code>SeverityDistribution::increased_limits_factor</code>
+  <div class="resources"><a href="https://github.com/SinisterRob/pricing-kernels">GitHub ↗</a><a href="https://crates.io/crates/pricing-kernels">crates.io ↗</a><a href="https://docs.rs/pricing-kernels/0.4.3/">API docs ↗</a><a href="/#lab">Excess layer lab →</a></div>
+  <a href="#rust">Jump to code ↓</a>
+</aside></div>
+  </main>
+  <footer class="wrap"><a href="/">Robert Jurgens, FCAS</a><a href="/kernels/catalog.json">Method catalog (JSON)</a><a href="https://github.com/SinisterRob/">GitHub ↗</a></footer>
+</body>
+</html>

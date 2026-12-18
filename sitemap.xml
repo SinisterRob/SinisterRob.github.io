@@ -1,11 +1,19 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
-  <url>
-    <loc>https://sinisterrob.github.io/</loc>
-    <lastmod>2026-12-15</lastmod>
-  </url>
-  <url>
-    <loc>https://sinisterrob.github.io/reserving/</loc>
-    <lastmod>2026-12-15</lastmod>
-  </url>
+  <url><loc>https://sinisterrob.github.io/</loc></url>
+  <url><loc>https://sinisterrob.github.io/reserving/</loc></url>
+  <url><loc>https://sinisterrob.github.io/kernels/</loc></url>
+  <url><loc>https://sinisterrob.github.io/kernels/reserving/</loc></url>
+  <url><loc>https://sinisterrob.github.io/kernels/pricing/</loc></url>
+  <url><loc>https://sinisterrob.github.io/kernels/bayesian-transfer/</loc></url>
+  <url><loc>https://sinisterrob.github.io/kernels/actuarial-core/</loc></url>
+  <url><loc>https://sinisterrob.github.io/methods/mack-chain-ladder/</loc></url>
+  <url><loc>https://sinisterrob.github.io/methods/one-year-cdr/</loc></url>
+  <url><loc>https://sinisterrob.github.io/methods/increased-limits-factors/</loc></url>
+  <url><loc>https://sinisterrob.github.io/methods/excess-layer/</loc></url>
+  <url><loc>https://sinisterrob.github.io/methods/gaussian-transfer/</loc></url>
+  <url><loc>https://sinisterrob.github.io/methods/poisson-waiting-times/</loc></url>
+  <url><loc>https://sinisterrob.github.io/methods/normalized-power-prior/</loc></url>
+  <url><loc>https://sinisterrob.github.io/methods/kalman-smoothing/</loc></url>
+  <url><loc>https://sinisterrob.github.io/methods/euler-tvar/</loc></url>
 </urlset>

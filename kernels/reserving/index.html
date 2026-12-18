@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Loss reserving in Rust · reserving-kernels | Robert Jurgens, FCAS</title>
+  <meta name="description" content="Estimate unpaid claims from loss triangles and measure uncertainty over one year or through ultimate development.">
+  <link rel="canonical" href="https://sinisterrob.github.io/kernels/reserving/">
+  <link rel="icon" href="/favicon.svg">
+  <link rel="alternate" type="application/json" href="/kernels/catalog.json" title="Rust methods and examples">
+  <meta property="og:title" content="Loss reserving in Rust · reserving-kernels | Robert Jurgens, FCAS">
+  <meta property="og:description" content="Estimate unpaid claims from loss triangles and measure uncertainty over one year or through ultimate development.">
+  <meta property="og:url" content="https://sinisterrob.github.io/kernels/reserving/">
+  <meta property="og:type" content="website">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=Inter:wght@400;500;600&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;1,6..72,400&display=swap">
+
+  <!-- Prevent dark-mode flash, handle owner exclusion toggle, and filter automated bot telemetry -->
+  <script>
+    (function () {
+      try {
+        var params = new URLSearchParams(location.search);
+        var ignore = params.get('umami_ignore');
+        if (ignore === '1' || ignore === 'true') {
+          localStorage.setItem('umami.disabled', '1');
+        } else if (ignore === '0' || ignore === 'false') {
+          localStorage.removeItem('umami.disabled');
+        }
+        if (ignore !== null && history.replaceState) {
+          params.delete('umami_ignore');
+          var q = params.toString();
+          history.replaceState(null, '', location.pathname + (q ? '?' + q : '') + location.hash);
+        }
+        var saved = localStorage.getItem('rj-theme');
+        var dark = saved === 'dark' || (saved !== 'light' && window.matchMedia('(prefers-color-scheme: dark)').matches);
+        if (dark) {
+          document.documentElement.dataset.theme = 'dark';
+          var m = document.querySelector('meta[name="theme-color"]');
+          if (m) m.content = '#0e1013';
+        }
+      } catch (e) {}
+      window.umamiBeforeSend = function (type, payload) {
+        var dbg = location.search.indexOf('debug_analytics') !== -1;
+        if (!dbg && navigator.webdriver) return false;
+        if (payload && typeof payload.url === 'string') {
+          try {
+            var u = new URL(payload.url, location.origin);
+            ['fbclid', 'gclid', 'mc_cid', 'mc_eid', 'igshid', 'si', 'umami_ignore', 'debug_analytics'].forEach(function (k) {
+              u.searchParams.delete(k);
+            });
+            payload.url = u.pathname;
+          } catch (e) {}
+        }
+        return payload;
+      };
+    })();
+  </script>
+
+  <link rel="stylesheet" href="/style.css?v=20261218a">
+  <script defer src="https://cloud.umami.is/script.js" data-website-id="243f7a71-e9b3-4152-a72c-cc99fc4e9788" data-domains="sinisterrob.github.io" data-exclude-hash="true" data-performance="true" data-errors="true" data-environment="production" data-before-send="umamiBeforeSend"></script>
+  <link rel="stylesheet" href="/reference.css">
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "WebPage", "url": "https://sinisterrob.github.io/kernels/reserving/", "name": "Loss reserving in Rust · reserving-kernels", "description": "Estimate unpaid claims from loss triangles and measure uncertainty over one year or through ultimate development.", "author": {"@type": "Person", "name": "Robert Jurgens", "url": "https://sinisterrob.github.io/"}}</script>
+  <script src="/reference.js" defer></script>
+</head>
+<body class="reference">
+  <a class="skip-link" href="#main">Skip to content</a>
+  <header class="site-header">
+    <div class="wrap header-inner">
+      <a class="brand" href="/" aria-label="Robert Jurgens, FCAS home"><span class="monogram">RJ</span>
+        <span class="brand-text"><span class="brand-name">Robert Jurgens</span><span class="brand-cred">FCAS</span></span>
+      </a>
+      <nav aria-label="Main"><a href="/#lab">Labs</a><a href="/kernels/">Kernels</a><button id="theme" hidden>Theme</button></nav>
+    </div>
+  </header>
+  <main id="main" class="wrap" tabindex="-1">
+<div class="crumb"><a href="/kernels/">All kernels</a> / reserving-kernels 0.7.4</div>
+<h1>Loss reserving in Rust</h1><p class="lead">Estimate unpaid claims from loss triangles and measure uncertainty over one year or through ultimate development.</p>
+<div class="resources"><a href="https://github.com/SinisterRob/reserving-kernels">GitHub ↗</a><a href="https://crates.io/crates/reserving-kernels">crates.io ↗</a><a href="https://docs.rs/reserving-kernels/0.7.4/">API docs ↗</a><a href="/reserving/#lab">Reserving lab →</a></div>
+<div class="columns"><div><h2>Worked examples</h2><div class="rows"><a class="row" href="/methods/mack-chain-ladder/"><span>Mack chain ladder<small>How much development remains in the RAA triangle, and how uncertain is that estimate?</small></span><span aria-hidden="true">→</span></a><a class="row" href="/methods/one-year-cdr/"><span>One-year claims development result<small>How much reserve uncertainty could emerge at the next annual valuation?</small></span><span aria-hidden="true">→</span></a></div>
+<h2>Choosing a method</h2><p>Choose a consistent loss basis first. On paid triangles the gap to ultimate represents unpaid loss. On incurred triangles it represents development beyond reported amounts. Keep unobserved cells out of the triangle.</p></div>
+<aside><h2>Installation</h2><p>In a Rust project, run</p>
+<pre><code>cargo add reserving-kernels@=0.7.4</code></pre>
+<p>Examples use Rust 1.97 or later. Keep Cargo.lock to reproduce the dependency versions.</p></aside></div>
+  </main>
+  <footer class="wrap"><a href="/">Robert Jurgens, FCAS</a><a href="/kernels/catalog.json">Method catalog (JSON)</a><a href="https://github.com/SinisterRob/">GitHub ↗</a></footer>
+</body>
+</html>

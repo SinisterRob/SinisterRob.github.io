@@ -30,6 +30,14 @@
 
 `SinisterRob.github.io` is the personal portfolio and interactive actuarial lab for **Robert Jurgens, FCAS** (Senior Actuarial Consultant, Edgewater Actuarial Insights). It pairs a zero-framework static HTML/CSS/SVG front end with two client-side Rust/WebAssembly compute kernels — an **Excess Layer & Increased Limits Factor (ILF) Simulator** at [`/`](https://sinisterrob.github.io/) and a **Loss Reserving & Mack Variability Simulator** at [`/reserving/`](https://sinisterrob.github.io/reserving/) powered by [`reserving-kernels`](https://github.com/SinisterRob/reserving-kernels).
 
+## Kernel directory and reproducible examples
+
+[Browse the libraries](https://sinisterrob.github.io/kernels/), [run the Gaussian transfer demo](https://sinisterrob.github.io/methods/gaussian-transfer/) or [read the JSON catalog](https://sinisterrob.github.io/kernels/catalog.json). Each record includes the package version, install command, input conventions, complete Rust program, expected output and reference.
+
+Edit `scripts/methods.py` for library and example content. Run `python3 scripts/generate-reference.py` to regenerate the static pages, method catalog, sitemap and reference links in `llms.txt`. Use `python3 scripts/test-methods.py` to check each program against its published dependencies. The site verification script checks generated files for drift.
+
+The Gaussian demo loads a standalone WebAssembly build of the published Bayesian transfer crate. To rebuild, install the Rust target with `rustup target add wasm32-unknown-unknown` and run `scripts/build-transfer.sh`. Commit the updated `transfer.wasm` with its source.
+
 ## Interactive Exhibits
 
 | Exhibit | Route | WASM Kernel | Models & Capabilities |

@@ -1,0 +1,117 @@
+<!doctype html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>One-year claims development result in Rust | Robert Jurgens, FCAS</title>
+  <meta name="description" content="How much reserve uncertainty could emerge at the next annual valuation? Worked example using reserving-kernels.">
+  <link rel="canonical" href="https://sinisterrob.github.io/methods/one-year-cdr/">
+  <link rel="icon" href="/favicon.svg">
+  <link rel="alternate" type="application/json" href="/kernels/catalog.json" title="Rust methods and examples">
+  <meta property="og:title" content="One-year claims development result in Rust | Robert Jurgens, FCAS">
+  <meta property="og:description" content="How much reserve uncertainty could emerge at the next annual valuation? Worked example using reserving-kernels.">
+  <meta property="og:url" content="https://sinisterrob.github.io/methods/one-year-cdr/">
+  <meta property="og:type" content="website">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=Inter:wght@400;500;600&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;1,6..72,400&display=swap">
+
+  <!-- Prevent dark-mode flash, handle owner exclusion toggle, and filter automated bot telemetry -->
+  <script>
+    (function () {
+      try {
+        var params = new URLSearchParams(location.search);
+        var ignore = params.get('umami_ignore');
+        if (ignore === '1' || ignore === 'true') {
+          localStorage.setItem('umami.disabled', '1');
+        } else if (ignore === '0' || ignore === 'false') {
+          localStorage.removeItem('umami.disabled');
+        }
+        if (ignore !== null && history.replaceState) {
+          params.delete('umami_ignore');
+          var q = params.toString();
+          history.replaceState(null, '', location.pathname + (q ? '?' + q : '') + location.hash);
+        }
+        var saved = localStorage.getItem('rj-theme');
+        var dark = saved === 'dark' || (saved !== 'light' && window.matchMedia('(prefers-color-scheme: dark)').matches);
+        if (dark) {
+          document.documentElement.dataset.theme = 'dark';
+          var m = document.querySelector('meta[name="theme-color"]');
+          if (m) m.content = '#0e1013';
+        }
+      } catch (e) {}
+      window.umamiBeforeSend = function (type, payload) {
+        var dbg = location.search.indexOf('debug_analytics') !== -1;
+        if (!dbg && navigator.webdriver) return false;
+        if (payload && typeof payload.url === 'string') {
+          try {
+            var u = new URL(payload.url, location.origin);
+            ['fbclid', 'gclid', 'mc_cid', 'mc_eid', 'igshid', 'si', 'umami_ignore', 'debug_analytics'].forEach(function (k) {
+              u.searchParams.delete(k);
+            });
+            payload.url = u.pathname;
+          } catch (e) {}
+        }
+        return payload;
+      };
+    })();
+  </script>
+
+  <link rel="stylesheet" href="/style.css?v=20261218a">
+  <script defer src="https://cloud.umami.is/script.js" data-website-id="243f7a71-e9b3-4152-a72c-cc99fc4e9788" data-domains="sinisterrob.github.io" data-exclude-hash="true" data-performance="true" data-errors="true" data-environment="production" data-before-send="umamiBeforeSend"></script>
+  <link rel="stylesheet" href="/reference.css">
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "url": "https://sinisterrob.github.io/methods/one-year-cdr/", "name": "One-year claims development result in Rust", "description": "How much reserve uncertainty could emerge at the next annual valuation? Worked example using reserving-kernels.", "author": {"@type": "Person", "name": "Robert Jurgens", "url": "https://sinisterrob.github.io/"}}</script>
+  <script src="/reference.js" defer></script>
+</head>
+<body class="reference">
+  <a class="skip-link" href="#main">Skip to content</a>
+  <header class="site-header">
+    <div class="wrap header-inner">
+      <a class="brand" href="/" aria-label="Robert Jurgens, FCAS home"><span class="monogram">RJ</span>
+        <span class="brand-text"><span class="brand-name">Robert Jurgens</span><span class="brand-cred">FCAS</span></span>
+      </a>
+      <nav aria-label="Main"><a href="/#lab">Labs</a><a href="/kernels/">Kernels</a><button id="theme" hidden>Theme</button></nav>
+    </div>
+  </header>
+  <main id="main" class="wrap" tabindex="-1">
+<div class="crumb"><a href="/kernels/">All kernels</a> / <a href="/kernels/reserving/">Loss reserving</a></div>
+<h1>One-year claims development result</h1><p class="lead">How much reserve uncertainty could emerge at the next annual valuation?</p>
+<div class="columns"><article>
+
+<h2>Worked example</h2>
+<p>Use four synthetic rows of cumulative loss. Each step represents one year. The oldest row has four observations and the newest has one.</p>
+<div class="formula">CDR = opening ultimate − revised ultimate</div>
+<p>The Merz–Wüthrich calculation considers the next diagonal and the effect of refitting development factors. Compare its one-year standard error with the Mack error through ultimate on exactly the same triangle.</p>
+<h2>What to watch for</h2><p>The CDR itself can be positive or negative. The two numbers here are standard errors in loss units. A one-year quantile would require additional distributional assumptions.</p>
+<h2 id="rust">Run it in Rust</h2>
+<p>From an empty directory with Rust 1.97 or later, run these commands.</p>
+<pre><code>cargo new --bin one-year-cdr
+cd one-year-cdr
+cargo add reserving-kernels@=0.7.4</code></pre>
+<p>Replace <code>src/main.rs</code> with this example.</p>
+<div class="code-head"><code>src/main.rs</code><button id="copy" hidden>Copy code</button></div>
+<pre class="source" tabindex="0" aria-label="Rust source"><code id="snippet">use reserving_kernels::prelude::*;
+
+fn main() -&gt; std::result::Result&lt;(), Box&lt;dyn std::error::Error&gt;&gt; {
+    let t = triangle![
+        [100, 160, 195, 205], [120, 190, 232],
+        [135, 218], [150],
+    ]?;
+    println!(&quot;One year {:.2} | Ultimate {:.2}&quot;,
+        t.merz_wuthrich()?.total_cdr_standard_error,
+        t.mack()?.total_standard_error);
+    Ok(())
+}</code></pre>
+<p>Run <code>cargo run --locked --quiet</code>. The default inputs give</p>
+<pre><code>One year 3.38 | Ultimate 3.41</code></pre>
+<h2>Further reading</h2><p><a href="https://github.com/SinisterRob/reserving-kernels/blob/main/docs/SOURCES.md">Merz–Wüthrich and Mack · Implementation references ↗</a></p>
+</article><aside>
+  <span class="eyebrow">Rust library</span><h2><a href="/kernels/reserving/">reserving-kernels</a></h2>
+  <p>Version 0.7.4</p><code>Triangle::merz_wuthrich</code>
+  <div class="resources"><a href="https://github.com/SinisterRob/reserving-kernels">GitHub ↗</a><a href="https://crates.io/crates/reserving-kernels">crates.io ↗</a><a href="https://docs.rs/reserving-kernels/0.7.4/">API docs ↗</a><a href="/reserving/#lab">Reserving lab →</a></div>
+  <a href="#rust">Jump to code ↓</a>
+</aside></div>
+  </main>
+  <footer class="wrap"><a href="/">Robert Jurgens, FCAS</a><a href="/kernels/catalog.json">Method catalog (JSON)</a><a href="https://github.com/SinisterRob/">GitHub ↗</a></footer>
+</body>
+</html>

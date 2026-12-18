@@ -1,0 +1,21 @@
+<section class="demo" aria-labelledby="demo-heading">
+  <div class="demo-head"><h2 id="demo-heading">Weight of evidence</h2><button type="button" id="reset" disabled>Reset</button></div>
+  <p>Historical estimate <strong>100</strong> (SD 5) · New estimate <strong>140</strong></p>
+  <div class="demo-body">
+    <div>
+      <label for="shift">Population shift SD <output id="shift-value" for="shift">10</output></label>
+      <input id="shift" type="range" min="0" max="50" value="10" disabled>
+      <label for="target">New estimate SD <output id="target-value" for="target">20</output></label>
+      <input id="target" type="range" min="1" max="50" value="20" disabled>
+    </div>
+    <div class="estimate" aria-live="polite" aria-atomic="true">
+      <span class="eyebrow">Posterior mean</span>
+      <strong id="mean">109.52</strong>
+      <span id="spread">Posterior SD 9.76</span>
+      <div class="weights" aria-hidden="true"><span></span></div>
+      <div class="labels"><span id="historical">Historical 76.2%</span><span id="current">New 23.8%</span></div>
+    </div>
+  </div>
+  <p id="status">Default calculation shown. Enable JavaScript and WebAssembly to adjust the estimates.</p>
+</section>
+<script defer src="/transfer.js"></script>

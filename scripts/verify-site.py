@@ -50,7 +50,11 @@ def check_html(failures: list[str]) -> set[str]:
             continue
         if not ref.startswith("/"):
             failures.append(f"Asset URL depends on the active lab: {ref}")
-        elif not (ROOT / ref[1:].split("?", 1)[0]).is_file():
+            continue
+        asset = ROOT / ref[1:].split("?", 1)[0]
+        if asset.is_dir():
+            asset /= "index.html"
+        if not asset.is_file():
             failures.append(f"Missing local asset: {ref}")
 
     for folder in (ROOT, ROOT / "reserving"):
@@ -63,6 +67,7 @@ def check_html(failures: list[str]) -> set[str]:
         sync = subprocess.run([sys.executable, str(gen_script), "--check"], capture_output=True, text=True)
         if sync.returncode != 0:
             failures.append(sync.stderr.strip() or "reserving/index.html is out of sync with index.html")
+    subprocess.run([sys.executable, str(ROOT / "scripts/generate-reference.py"), "--check"], check=True)
     return id_set
 
 
@@ -444,7 +449,24 @@ def run_browser_checks(failures: list[str]) -> None:
             static.goto(base_url + "/reserving/", wait_until="domcontentloaded")
             if not static.is_visible("#reserving-title") or static.is_visible("#slide-ilf"):
                 failures.append("Static reserving page shows wrong example")
+            demo = base_url + "/methods/gaussian-transfer/"
+            static.goto(demo, wait_until="domcontentloaded")
+            if static.inner_text("#mean") != "109.52" or not static.is_visible("#snippet"):
+                failures.append("Static Gaussian example missing")
             static.close()
+
+            page.goto(base_url + "/kernels/", wait_until="domcontentloaded")
+            page.click(".feature")
+            page.wait_for_selector("#shift:enabled", timeout=8000)
+            page.locator("#shift").press("End")
+            if page.inner_text("#mean") != "134.53" or page.inner_text("#current") != "New 86.3%":
+                failures.append("Wrong Gaussian shift response")
+            page.locator("#target").press("Home")
+            if page.inner_text("#mean") != "139.98":
+                failures.append("Wrong Gaussian precision response")
+            page.click("#reset")
+            if page.inner_text("#mean") != "109.52" or page.inner_text("#spread") != "Posterior SD 9.76":
+                failures.append("Wrong Gaussian baseline after reset")
 
             if page_errors:
                 failures.extend(page_errors)
