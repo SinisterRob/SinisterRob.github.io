@@ -267,6 +267,11 @@ code {
   display: none;
 }
 
+@media (pointer: coarse) {
+  .theme-toggle { width: 2.5rem; height: 2.5rem; }
+  .brand { min-height: 2.5rem; }
+}
+
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
   *, *::before, *::after { transition: none !important; animation: none !important; }

@@ -31,9 +31,9 @@
   <meta name="twitter:image" content="https://sinisterrob.github.io/og-image.png">
   <meta name="twitter:image:alt" content="Excess Layer and ILF Simulator by Robert Jurgens, FCAS, showing the 1.48× baseline ILF.">
 
-  <noscript><style>.lab-switcher-row, .header-tools, .info-tip, .case-actions, .lab-controls-bar, .chart-panel-head .segmented, .copy-email, #print-brief, .chart-scrub-hint, #reserving-chart {display:none!important}</style></noscript>
+  <noscript><style>.lab-switcher-row, #menu-toggle, .header-tools, .info-tip, .case-actions, .lab-controls-bar, .chart-panel-head .segmented, .copy-email, #print-brief, .chart-scrub-hint, #reserving-chart {display:none!important}</style></noscript>
   <link rel="icon" href="/favicon.svg" type="image/svg+xml">
-  <link rel="preload" href="/excess_layers.wasm?v=20261215" as="fetch" crossorigin>
+  <link rel="preload" href="/excess_layers.wasm?v=20261218c" as="fetch" crossorigin>
   <link rel="preload" href="/reserving_kernels.wasm" as="fetch" crossorigin>
   <!-- Shared head -->
   <meta name="theme-color" content="#f7f4ee">
@@ -82,13 +82,13 @@
     })();
   </script>
 
-  <link rel="stylesheet" href="/base.css?v=1">
+  <link rel="stylesheet" href="/base.css?v=2">
   <script defer src="https://cloud.umami.is/script.js" data-website-id="243f7a71-e9b3-4152-a72c-cc99fc4e9788" data-domains="sinisterrob.github.io" data-exclude-hash="true" data-performance="true" data-errors="true" data-environment="production" data-before-send="umamiBeforeSend"></script>
   <script src="/theme.js" defer></script>
   <!-- End shared head -->
-  <link rel="stylesheet" href="/style.css?v=20261218b">
-  <script type="module" src="/excess-layers.js?v=20261218b"></script>
-  <script type="module" src="/reserving-lab.js?v=20261218b"></script>
+  <link rel="stylesheet" href="/style.css?v=20261218c">
+  <script type="module" src="/excess-layers.js?v=20261218c"></script>
+  <script type="module" src="/reserving-lab.js?v=20261218c"></script>
 
   <script type="application/ld+json">
   {
@@ -254,7 +254,7 @@
 
   <header class="site-header">
     <div class="wrap header-inner">
-      <a class="brand" href="#top" aria-label="Robert Jurgens, FCAS — Back to top">
+      <a class="brand" href="#top" aria-label="RJ Robert Jurgens FCAS — Back to top">
         <span class="monogram" aria-hidden="true">RJ</span>
         <span class="brand-text">
           <span class="brand-name">Robert Jurgens</span>
@@ -262,6 +262,7 @@
         </span>
       </a>
       <div class="header-right">
+        <button type="button" class="quiet" id="menu-toggle" aria-controls="primary-nav" aria-expanded="false">Menu</button>
         <nav class="site-nav" id="primary-nav" aria-label="Primary">
           <a href="#lab" data-nav="lab">Lab</a>
           <a href="#work" data-nav="work">Consulting</a>
@@ -272,12 +273,12 @@
           <a href="#contact" data-nav="contact">Contact</a>
         </nav>
         <div class="header-tools">
-          <button type="button" class="quiet" id="menu-toggle" aria-controls="mobile-nav" aria-expanded="false">Menu</button>
-          <button class="cmd-trigger" id="cmd-trigger" type="button" aria-haspopup="dialog" aria-controls="cmd-dialog" aria-label="Open quick jump menu" title="Quick jump & actions (Ctrl+K or ⌘K)">
+          <button class="cmd-trigger" id="cmd-trigger" type="button" aria-haspopup="dialog" aria-controls="cmd-dialog" aria-keyshortcuts="Control+K Meta+K" title="Quick jump & actions (Ctrl+K or ⌘K)">
             <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
               <circle cx="11" cy="11" r="7"/>
               <path d="m20 20-3.5-3.5"/>
             </svg>
+            <span class="sr-only">Quick jump</span>
             <kbd class="cmd-kbd" id="cmd-kbd">⌘K</kbd>
           </button>
           <button class="theme-toggle" id="theme-toggle" type="button" aria-pressed="false" aria-label="Switch color theme" title="Toggle light / dark theme">
@@ -292,17 +293,6 @@
         </div>
       </div>
     </div>
-    <nav class="mobile-nav" id="mobile-nav" hidden aria-label="Mobile">
-      <div class="wrap mobile-nav-inner">
-        <a href="#lab" data-nav="lab">Lab</a>
-        <a href="#work" data-nav="work">Consulting</a>
-        <a href="#experience" data-nav="experience">Experience</a>
-        <a href="#interests" data-nav="interests">Research</a>
-        <a href="/kernels/">Kernels</a>
-        <a href="#about" data-nav="about">Credentials</a>
-        <a href="#contact" data-nav="contact">Contact</a>
-      </div>
-    </nav>
     <div class="scroll-progress" aria-hidden="true">
       <div class="scroll-progress-bar" id="scroll-progress-bar"></div>
     </div>
@@ -387,9 +377,9 @@
                   <input id="layer-top" aria-label="Exhaustion point" class="range-input is-limit" type="range" min="25000" max="1000000" step="25000" value="350000" aria-valuetext="$350,000" disabled>
                 </div>
                 <div class="range-ends">
-                  <button type="button" class="tick-btn" data-limit-jump="25000" aria-label="Set attachment point to $25,000" disabled>$25k</button>
+                  <button type="button" class="tick-btn" data-limit-jump="25000" aria-label="$25k attachment point" disabled>$25k</button>
                   <span class="layer-shorthand" id="layer-shorthand">$250k above $100k</span>
-                  <button type="button" class="tick-btn" data-limit-jump="1000000" aria-label="Set exhaustion point to $1,000,000" disabled>$1M</button>
+                  <button type="button" class="tick-btn" data-limit-jump="1000000" aria-label="$1M exhaustion point" disabled>$1M</button>
                 </div>
                 <p id="amount-error" class="notice" role="status"></p>
               </div>
@@ -637,8 +627,8 @@
                         <input id="res-tail-slider" class="range-input is-single" type="range" min="1.00" max="1.20" step="0.01" value="1.00" aria-valuetext="1.00× tail factor" disabled>
                       </div>
                       <div class="range-ends">
-                        <button type="button" class="tick-btn" data-tail-jump="1.00" aria-label="Set tail factor to 1.00" disabled>1.00×</button>
-                        <button type="button" class="tick-btn" data-tail-jump="1.20" aria-label="Set tail factor to 1.20" disabled>1.20×</button>
+                        <button type="button" class="tick-btn" data-tail-jump="1.00" aria-label="1.00× tail factor" disabled>1.00×</button>
+                        <button type="button" class="tick-btn" data-tail-jump="1.20" aria-label="1.20× tail factor" disabled>1.20×</button>
                       </div>
                     </div>
 
@@ -1029,8 +1019,8 @@
           <path d="m20 20-3.5-3.5"/>
         </svg>
         <label class="sr-only" for="cmd-input" id="cmd-dialog-title">Jump to section or run action</label>
-        <input id="cmd-input" class="cmd-input" type="search" role="combobox" aria-autocomplete="list" aria-expanded="true" aria-controls="cmd-list" placeholder="Jump to section, preset, or action…" autocomplete="off" spellcheck="false">
-        <button type="button" class="cmd-esc" id="cmd-close" aria-label="Close quick jump menu">ESC</button>
+        <input id="cmd-input" class="cmd-input" type="search" role="combobox" aria-autocomplete="list" aria-expanded="true" aria-controls="cmd-list" placeholder="Quick jump…" autocomplete="off" spellcheck="false">
+        <button type="button" class="cmd-esc" id="cmd-close" aria-label="ESC — Close quick jump menu">ESC</button>
       </div>
       <div class="cmd-list" id="cmd-list" role="listbox" aria-label="Quick actions"></div>
       <div class="cmd-foot" aria-hidden="true">

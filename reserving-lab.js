@@ -1,4 +1,4 @@
-import { settings, updateScenario, dataTable } from './labs.js?v=20261218b';
+import { settings, updateScenario, dataTable } from './labs.js?v=20261218c';
 
 const byId = id => document.getElementById(id);
 

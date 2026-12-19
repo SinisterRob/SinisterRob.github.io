@@ -155,23 +155,22 @@ help.addEventListener('click', (e) => {
 });
 
 const menu = document.getElementById('menu-toggle');
-const nav = document.getElementById('mobile-nav');
+const menuOpen = () => menu.getAttribute('aria-expanded') === 'true';
 function toggleMenu(open) {
   menu.setAttribute('aria-expanded', String(open));
-  nav.hidden = !open;
 }
-menu.addEventListener('click', () => toggleMenu(nav.hidden));
+menu.addEventListener('click', () => toggleMenu(!menuOpen()));
 document.addEventListener('click', (e) => {
-  if (!nav.hidden && !menu.contains(e.target)) toggleMenu(false);
+  if (menuOpen() && !menu.contains(e.target)) toggleMenu(false);
 });
 document.addEventListener('keydown', (e) => {
-  if (e.key === 'Escape' && !nav.hidden) {
+  if (e.key === 'Escape' && menuOpen()) {
     toggleMenu(false);
     menu.focus();
   }
 });
-document.querySelector('.site-header').addEventListener('focusout', (e) => {
-  if (!e.currentTarget.contains(e.relatedTarget)) toggleMenu(false);
+document.querySelector('.header-right').addEventListener('focusout', (e) => {
+  if (menuOpen() && !e.relatedTarget?.closest('#menu-toggle, #primary-nav')) toggleMenu(false);
 });
 window.addEventListener('beforeprint', () => {
   document.getElementById('print-date').textContent = new Date().toLocaleDateString('en-US', {

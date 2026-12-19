@@ -18,6 +18,10 @@
 }
 .reference nav { justify-content: end; }
 .reference nav a { text-decoration: none; }
+.reference nav [aria-current] { color: var(--accent); box-shadow: inset 0 -2px; }
+.reference .jumps { display: flex; gap: 1.2rem; }
+.reference .result:target { outline: 2px solid var(--layer-primary); }
+.reference .crumb a, .jumps a { display: inline-block; padding-block: .25rem; }
 .reference main a, .reference footer a, .reference main button { color: var(--accent); font-weight: 500; }
 .reference a:hover { color: var(--accent-hover); text-decoration: underline; }
 .reference :focus-visible { outline: 3px solid var(--layer-primary); outline-offset: .2rem; }
@@ -35,7 +39,7 @@
 .reference h1 { font-size: var(--big); letter-spacing: -.04em; max-width: 31ch; }
 .reference h2 { font-size: var(--medium); letter-spacing: -.025em; }
 .reference h2 a { text-decoration: none; }
-.reference main p { max-width: 65ch; color: var(--text-secondary); }
+.reference main p { max-width: 65ch; color: var(--text-secondary); text-wrap: pretty; }
 .reference .lead { max-width: 60ch; font-size: clamp(1.05rem, 1.6vw, 1.17rem); margin-top: 1rem; }
 .reference .eyebrow, .reference .crumb, .reference code, .reference output {
   font: var(--small)/1.55 var(--mono);
@@ -77,8 +81,7 @@
 .rows a:hover span { color: var(--accent); }
 .rows a::after { content: '→'; color: var(--accent); }
 .rows a + a { border-top: 1px dotted var(--line-strong); }
-.rows a:first-child { padding-top: 0; }
-.rows a:last-child { padding-bottom: 0; }
+.rows { margin-block: -.65rem; }
 .rows small { display: block; color: var(--muted); font-weight: 400; margin-top: .25rem; font-size: .92rem; }
 .columns {
   grid-template-columns: minmax(0, var(--reading)) minmax(17rem, 1fr);
@@ -91,7 +94,8 @@
 .columns aside > code { display: inline-block; max-width: 100%; margin-top: .6rem; }
 .columns aside > a { display: block; font-size: var(--small); padding-top: .65rem; }
 .columns article > * + h2 { margin-top: 1.8rem; }
-.columns h2 + p, .columns .rows { margin-top: .8rem; }
+.columns h2 + p { margin-top: .8rem; }
+.columns .rows { margin-top: .15rem; }
 .caution { margin-top: 1rem; padding-left: 1rem; border-left: 2px solid var(--accent); }
 .formula, .reference pre, .code-head {
   background: var(--bg-subtle);
@@ -141,7 +145,12 @@
   .reference .header-inner { flex-wrap: wrap; }
   .reference .labels { font-size: .8rem; }
 }
+@media (pointer: coarse) {
+  .reference main button, .demo input { min-height: 2.75rem; }
+  .reference nav a, .reference .resources a, .reference footer a, .jumps a { padding-block: .55rem; }
+}
 @media print {
+  .jumps { display: none !important; }
   .reference .site-header, .reference main button { display: none; }
   .reference .columns { display: block; }
   .code-head + pre { break-inside: avoid; }

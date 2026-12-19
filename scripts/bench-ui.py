@@ -41,6 +41,24 @@ MEASURE = """fields => {
 }"""
 
 
+# Start with a fresh page per sweep so a warm JS results cache cannot mask kernel costs.
+SWEEP = """model => {
+    const top = document.getElementById('layer-top');
+    const ids = ['sim-check', 'mc-details', 'sim-delta', 'ilf', 'loss-excess-key', 'avg-hit'];
+    const samples = [];
+    const start = performance.now();
+    if (model === 'spliced') document.querySelector('[data-severity-model=spliced]').click();
+    for (let limit = 125000; limit <= 1000000; limit += 25000) {
+        top.value = limit;
+        top.dispatchEvent(new Event('input', {bubbles: true}));
+        top.dispatchEvent(new Event('change', {bubbles: true}));
+        samples.push(ids.map(id => document.getElementById(id).textContent));
+        document.body.offsetHeight;
+    }
+    return [performance.now() - start, samples];
+}"""
+
+
 class Handler(SimpleHTTPRequestHandler):
     def log_message(self, *args):
         pass
@@ -82,6 +100,20 @@ def measure(browser, root):
             values = page.evaluate(MEASURE, fields)
             results[path] = report(path + ' 63 inputs', values['times'])
             hashes[path] = hashlib.sha256(json.dumps(values['samples']).encode()).hexdigest()
+    for model in ('lognormal', 'spliced'):
+        case = model + ' 36 limits'
+        times = []
+        for _ in range(10):
+            page.goto(root + '/', wait_until='domcontentloaded')
+            page.wait_for_selector('#excess-layers[data-ready]')
+            ms, samples = page.evaluate(SWEEP, model)
+            if samples[0] == samples[-1]:
+                sys.exit(f'{model} did not respond to limit changes')
+            digest = hashlib.sha256(json.dumps(samples).encode()).hexdigest()
+            if digest != hashes.setdefault(case, digest):
+                sys.exit(f'Inconsistent {model} results')
+            times.append(ms)
+        results[case] = report(case, times)
     page.close()
     return results, hashes
 

@@ -44,18 +44,18 @@ def page(path, title, description, body, kind='WebPage'):
   <meta property="og:url" content="{url}">
   <meta property="og:type" content="website">
   {head}
-  <link rel="stylesheet" href="/reference.css?v=2">
+  <link rel="stylesheet" href="/reference.css?v=3">
   <script type="application/ld+json">{json.dumps(structured, ensure_ascii=False)}</script>
-  <script src="/reference.js?v=2" defer></script>
+  <script src="/reference.js?v=3" defer></script>
 </head>
 <body class="reference">
   <a class="skip-link" href="#main">Skip to content</a>
   <header class="site-header">
     <div class="wrap header-inner">
-      <a class="brand" href="/" aria-label="Robert Jurgens, FCAS home"><span class="monogram">RJ</span>
-        <span class="brand-text"><span class="brand-name">Robert Jurgens</span><span class="brand-cred">FCAS</span></span>
+      <a class="brand" href="/" aria-label="RJ Robert Jurgens FCAS — Home"><span class="monogram">RJ</span>
+        <span class="brand-text"><span class="brand-name">Robert Jurgens</span> <span class="brand-cred">FCAS</span></span>
       </a>
-      <nav aria-label="Main"><a href="/#lab">Pricing</a><a href="/reserving/#lab">Reserving</a><a href="/kernels/">Kernels</a>{toggle}</nav>
+      <nav aria-label="Main"><a href="/#lab">Pricing</a><a href="/reserving/#lab">Reserving</a><a href="/kernels/" aria-current="{'page' if path == '/kernels/' else 'location'}">Kernels</a>{toggle}</nav>
     </div>
   </header>
   <main id="main" class="wrap" tabindex="-1">
@@ -122,8 +122,8 @@ def library_page(key, lib):
 
 def code_box(code, label, ident='commands'):
     button_id = "copy" if ident == "snippet" else "copy-commands"
-    return f'''<div class="code-head"><span>{label}</span>
-<button type="button" data-copy="{ident}" id="{button_id}" aria-live="polite" hidden>Copy</button></div>
+    return f'''<div class="code-head"><span id="{ident}-label">{label}</span>
+<button type="button" data-copy="{ident}" id="{button_id}" aria-labelledby="{button_id} {ident}-label" aria-live="polite" hidden>Copy</button></div>
 <pre tabindex="0" aria-label="{label}"><code id="{ident}">{esc(code.rstrip())}</code></pre>'''
 
 def method_page(m):
@@ -143,7 +143,7 @@ def method_page(m):
     page(path, m.title + ' in Rust', m.question + ' Worked example using ' + lib.name + '.',
          f'''<div class="crumb"><a href="/kernels/">Kernels</a> / {link(libpath, lib.title)}</div>
 <h1>{esc(m.title)}</h1>
-<div class="question"><p class="lead">{esc(m.question)}</p><a href="#rust">Rust code ↓</a></div>
+<div class="question"><p class="lead">{esc(m.question)}</p><div class="jumps"><a href="#rust">Rust code ↓</a><a href="#result">Result ↓</a></div></div>
 <div class="columns"><article>
 {demo if path == demo_path else ''}
 <h2>Calculation</h2>
@@ -157,7 +157,7 @@ def method_page(m):
 <p>Replace <code>src/main.rs</code> with the following.</p>
 {code_box(m.code, 'src/main.rs', 'snippet')}
 <p>Run <code>cargo run --locked --quiet</code>.</p>
-<pre class="result"><code>{esc(m.result)}</code></pre>
+<pre class="result" id="result"><code>{esc(m.result)}</code></pre>
 <p class="source">Reference · {link(m.source_url, m.source + ' ↗')}</p>
 </article><aside>
   <span class="eyebrow">Rust library · v{lib.version}</span>

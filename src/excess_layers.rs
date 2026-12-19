@@ -1,3 +1,4 @@
+use std::cell::Cell;
 use std::f64::consts::TAU;
 
 const GROUND_UP_MEAN: f64 = 100_000.0;
@@ -5,39 +6,66 @@ const SAMPLE_SIZE: usize = 65_536;
 const SEED: u64 = 2026;
 const INV_SQRT_TAU: f64 = 0.3989422804014327;
 
-static mut STANDARD_NORMALS: [f64; SAMPLE_SIZE] = [0.0; SAMPLE_SIZE];
-
-fn populate_normals(buf: &mut [f64; SAMPLE_SIZE]) {
-    let mut state = SEED;
-    for slot in buf.iter_mut() {
-        let radius = (-2.0 * uniform(&mut state).ln()).sqrt();
-        let angle = TAU * uniform(&mut state);
-        *slot = radius * angle.cos();
-    }
+// Only the distribution affects the fixed-seed losses. Keep a single active
+// sample and preserve the draw order for the mean and standard error.
+#[derive(Clone, Copy, PartialEq)]
+enum Model {
+    Lognormal(u32),
+    Spliced(u32, u32),
 }
 
-#[cfg(target_arch = "wasm32")]
-fn standard_normals() -> &'static [f64; SAMPLE_SIZE] {
-    static mut READY: bool = false;
-    // SAFETY: wasm32-unknown-unknown is single-threaded; initialized once before shared reads.
-    unsafe {
-        if !READY {
-            populate_normals(&mut *std::ptr::addr_of_mut!(STANDARD_NORMALS));
-            READY = true;
+type Draws = [Cell<f64>; SAMPLE_SIZE];
+const EMPTY_DRAWS: Draws = [const { Cell::new(0.) }; SAMPLE_SIZE];
+
+thread_local! {
+    static LOSSES: Draws = const { EMPTY_DRAWS };
+    static ACTIVE: Cell<Option<Model>> = const { Cell::new(None) };
+    static NORMALS: (Cell<bool>, Draws) = const { (Cell::new(false), EMPTY_DRAWS) };
+}
+
+fn simulate(model: Model, attach: f64, limit: f64, layer: u32) -> f64 {
+    LOSSES.with(|losses| {
+        ACTIVE.with(|active| {
+            if active.get() != Some(model) {
+                match model {
+                    Model::Lognormal(tail) => fill_lognormal(losses, tail),
+                    Model::Spliced(body, tail) => fill_spliced(losses, body, tail),
+                }
+                active.set(Some(model));
+            }
+        });
+        let mut sample = Sample::default();
+        let cap = limit.max(attach);
+        for draw in losses {
+            let loss = draw.get();
+            // The generated loss is finite. Keep it for a NaN bound, as f64::min does.
+            let lower = if attach < loss { attach } else { loss };
+            sample.add(if layer == 0 {
+                lower
+            } else {
+                (if cap < loss { cap } else { loss }) - lower
+            });
         }
-        &*std::ptr::addr_of!(STANDARD_NORMALS)
-    }
+        sample.finish()
+    })
 }
 
-#[cfg(not(target_arch = "wasm32"))]
-fn standard_normals() -> &'static [f64; SAMPLE_SIZE] {
-    use std::sync::Once;
-    static INIT: Once = Once::new();
-    INIT.call_once(|| unsafe {
-        populate_normals(&mut *std::ptr::addr_of_mut!(STANDARD_NORMALS));
+fn fill_lognormal(losses: &Draws, tail: u32) {
+    let sigma = log_sd(tail);
+    let log_mean = GROUND_UP_MEAN.ln() - sigma * sigma / 2.0;
+    NORMALS.with(|(ready, normals)| {
+        if !ready.get() {
+            let mut state = SEED;
+            for z in normals {
+                let radius = (-2.0 * uniform(&mut state).ln()).sqrt();
+                z.set(radius * (TAU * uniform(&mut state)).cos());
+            }
+            ready.set(true);
+        }
+        for (loss, z) in losses.iter().zip(normals) {
+            loss.set((log_mean + sigma * z.get()).exp());
+        }
     });
-    // SAFETY: STANDARD_NORMALS is initialized exactly once and never mutated afterward.
-    unsafe { &*std::ptr::addr_of!(STANDARD_NORMALS) }
 }
 
 #[unsafe(no_mangle)]
@@ -66,8 +94,8 @@ struct Sample {
 }
 
 thread_local! {
-    static LAST_SAMPLE: std::cell::Cell<Sample> = const {
-        std::cell::Cell::new(Sample { hits: 0, sum: 0.0, squares: 0.0 })
+    static LAST_SAMPLE: Cell<Sample> = const {
+        Cell::new(Sample { hits: 0, sum: 0.0, squares: 0.0 })
     };
 }
 
@@ -108,21 +136,7 @@ fn simulation_diagnostics_follow_the_last_call() {
 
 #[unsafe(no_mangle)]
 pub extern "C" fn simulated_layer(tail: u32, attach: f64, limit: f64, layer: u32) -> f64 {
-    let sigma = log_sd(tail);
-    let log_mean = GROUND_UP_MEAN.ln() - sigma * sigma / 2.0;
-    let mut sample = Sample::default();
-    let upper_cap = limit.max(attach);
-    for &z in standard_normals().iter() {
-        let severity = (log_mean + sigma * z).exp();
-        let lower = severity.min(attach);
-        // Reuse the same fixed-seed severity draws across layers, attachments, tails, and limits.
-        sample.add(if layer == 0 {
-            lower
-        } else {
-            severity.min(upper_cap) - lower
-        });
-    }
-    sample.finish()
+    simulate(Model::Lognormal(tail), attach, limit, layer)
 }
 
 #[unsafe(no_mangle)]
@@ -351,14 +365,16 @@ pub extern "C" fn spliced_simulated_layer(
     limit: f64,
     layer: u32,
 ) -> f64 {
+    simulate(Model::Spliced(body, tail), attach, limit, layer)
+}
+
+fn fill_spliced(losses: &Draws, body: u32, tail: u32) {
     let p = spliced_params(body, tail);
     let z0 = p.splice / p.scale;
-    let upper_cap = limit.max(attach);
     let mut state = SEED;
-    let mut sample = Sample::default();
-    for _ in 0..SAMPLE_SIZE {
+    for loss in losses {
         let u = uniform(&mut state);
-        let severity = if u < p.w {
+        loss.set(if u < p.w {
             loop {
                 let g = sample_gamma_ge1(p.shape, &mut state);
                 if g <= z0 {
@@ -368,15 +384,8 @@ pub extern "C" fn spliced_simulated_layer(
         } else {
             let tail_u = ((1.0 - u) / (1.0 - p.w)).max(1e-15);
             p.splice * tail_u.powf(-1.0 / p.tail_alpha)
-        };
-        let lower = severity.min(attach);
-        sample.add(if layer == 0 {
-            lower
-        } else {
-            severity.min(upper_cap) - lower
         });
     }
-    sample.finish()
 }
 
 #[unsafe(no_mangle)]

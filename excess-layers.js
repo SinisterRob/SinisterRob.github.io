@@ -1,4 +1,4 @@
-import { selectLab, updateScenario, settings, dataTable } from './labs.js?v=20261218b';
+import { selectLab, updateScenario, settings, dataTable } from './labs.js?v=20261218c';
 
 const GROUND_UP_MEAN = 100_000;
 const MIN_VALUE = 25_000;
@@ -210,7 +210,7 @@ function initAnalytics() {
       const raw = nav.dataset.nav;
       let source = 'desktop_nav';
       let target = raw;
-      if (nav.closest('.mobile-nav')) {
+      if (nav.closest('.site-nav') && matchMedia('(max-width: 56rem)').matches) {
         source = 'mobile_nav';
       } else if (raw.startsWith('hero-')) {
         source = 'hero_cta';
@@ -358,7 +358,7 @@ function initCopyEmail() {
 function initScrollOrientation() {
   const bar = byId('scroll-progress-bar');
   const targets = [...document.querySelectorAll('main section[id], footer[id]')];
-  const navLinks = [...document.querySelectorAll('.site-nav a[data-nav], .mobile-nav a[data-nav]')];
+  const navLinks = [...document.querySelectorAll('.site-nav a[data-nav]')];
   let activeId = null;
   let anchor = location.hash.slice(1);
   window.addEventListener('hashchange', () => {
@@ -379,7 +379,6 @@ function initScrollOrientation() {
     activeId = id;
     navLinks.forEach(link => {
       const match = link.dataset.nav === id;
-      link.classList.toggle('is-active', match);
       if (match) link.setAttribute('aria-current', 'location');
       else link.removeAttribute('aria-current');
     });
@@ -387,38 +386,19 @@ function initScrollOrientation() {
 
   function update() {
     ticking = false;
-    const scrollTop = window.scrollY || document.documentElement.scrollTop || 0;
-    const maxScroll = Math.max(1, document.documentElement.scrollHeight - window.innerHeight);
-    const pct = Math.min(1, Math.max(0, scrollTop / maxScroll));
-    if (bar) {
-      bar.style.transform = `scaleX(${pct.toFixed(4)})`;
-    }
+    const maxScroll = Math.max(1, document.documentElement.scrollHeight - innerHeight);
+    const pct = Math.min(1, Math.max(0, scrollY / maxScroll));
+    bar.style.transform = `scaleX(${pct.toFixed(4)})`;
 
-    if (anchor && targets.some(el => el.id === anchor)) {
-      setActive(anchor);
-      return;
-    }
-    // Near top, clear the current section.
-    if (scrollTop < 140) {
-      setActive(null);
-      return;
-    }
+    if (anchor && targets.some(el => el.id === anchor)) return setActive(anchor);
+    if (scrollY < 140) return setActive(null);
+    if (scrollY >= maxScroll - 40) return setActive('contact');
 
-    // Near bottom: highlight Contact
-    if (scrollTop + window.innerHeight >= document.documentElement.scrollHeight - 40) {
-      setActive('contact');
-      return;
-    }
-
-    const probe = window.innerHeight * 0.34;
-    let current = targets[0]?.id || null;
+    const probe = innerHeight * .34;
+    let current = targets[0].id;
     for (const el of targets) {
-      const rect = el.getBoundingClientRect();
-      if (rect.top <= probe) {
-        current = el.id;
-      } else {
-        break;
-      }
+      if (el.getBoundingClientRect().top > probe) break;
+      current = el.id;
     }
     setActive(current);
   }
@@ -468,35 +448,29 @@ function initCommandPalette() {
   const items = [
     { group: 'Navigate', label: 'Open excess layers', sub: 'ILF', keywords: 'severity pricing increased limits', run: () => { selectLab(0); jumpTo('#lab', 'lab'); } },
     { group: 'Navigate', label: 'Open loss reserving', sub: 'Mack', keywords: 'reserves reserving BF chain ladder cape cod', run: () => { selectLab(1); jumpTo('#lab', 'lab'); } },
-    { group: 'Navigate', label: 'Core Capabilities', sub: '#work', keywords: 'pricing xll excel monte carlo capital', run: () => jumpTo('#work', 'work') },
-    { group: 'Navigate', label: 'Career Experience', sub: '#experience', keywords: 'edgewater oliver wyman tokio marine', run: () => jumpTo('#experience', 'experience') },
+    { group: 'Navigate', label: 'Consulting', sub: '#work', keywords: 'core capabilities pricing xll excel monte carlo capital', run: () => jumpTo('#work', 'work') },
+    { group: 'Navigate', label: 'Experience', sub: '#experience', keywords: 'career experience edgewater oliver wyman tokio marine', run: () => jumpTo('#experience', 'experience') },
     { group: 'Navigate', label: 'Rust kernels and examples', sub: '/kernels/', keywords: 'code libraries API', run: () => location.assign('/kernels/') },
     { group: 'Navigate', label: 'Gaussian transfer demo', sub: 'Bayesian', keywords: 'credibility weights', run: () => location.assign('/methods/gaussian-transfer/') },
-    { group: 'Navigate', label: 'Research and software', sub: '#interests', keywords: 'reserving quant bayesian', run: () => jumpTo('#interests', 'interests') },
-    { group: 'Navigate', label: 'Credentials & Background', sub: '#about', keywords: 'fcas acas ut austin cas mentor', run: () => jumpTo('#about', 'about') },
+    { group: 'Navigate', label: 'Research', sub: '#interests', keywords: 'research and software reserving quant bayesian', run: () => jumpTo('#interests', 'interests') },
+    { group: 'Navigate', label: 'Credentials', sub: '#about', keywords: 'credentials & background fcas acas ut austin cas mentor', run: () => jumpTo('#about', 'about') },
     { group: 'Navigate', label: 'Contact', sub: '#contact', keywords: 'email linkedin github connect', run: () => jumpTo('#contact', 'contact') },
     { group: 'Simulator', label: 'Load high lognormal layer', sub: '$750k xs $250k · σ 1.55', keywords: 'heavy tail high severity excess preset lab 1m', requiresModel: true, run: () => runLabPreset(250_000, 1_000_000, 2, 'excess') },
     { group: 'Simulator', label: 'Load low lognormal layer', sub: '$200k xs $50k · σ 0.55', keywords: 'light tail low severity working layer preset lab', requiresModel: true, run: () => runLabPreset(50_000, 250_000, 0, 'working') },
     { group: 'Simulator', label: 'Cycle ILF, density and survival', sub: 'Chart view', keywords: 'pdf ilf chart survival view', requiresModel: true, run: () => toggleLabView() },
-    { group: 'Actions', label: 'Copy Email Address', sub: 'robertdjurgens@gmail.com', keywords: 'mail clipboard contact', run: () => copyEmailFn() },
-    { group: 'Actions', label: 'Switch Light / Dark Theme', sub: 'Appearance', keywords: 'dark light mode theme', run: () => byId('theme-toggle').click() },
-    { group: 'Actions', label: 'Print / Save Executive Brief (PDF)', sub: 'Print', keywords: 'resume cv pdf print', run: () => setTimeout(() => window.print(), 120) },
-    { group: 'External', label: 'Open LinkedIn Profile', sub: 'linkedin.com ↗', keywords: 'social profile', run: () => openExternal('https://www.linkedin.com/in/robert-jurgens-fcas-352017143/', 'linkedin') },
+    { group: 'Actions', label: 'Copy email address', sub: 'robertdjurgens@gmail.com', keywords: 'mail clipboard contact', run: () => copyEmailFn() },
+    { group: 'Actions', label: 'Switch color theme', sub: 'Appearance', keywords: 'dark light mode theme', run: () => byId('theme-toggle').click() },
+    { group: 'Actions', label: 'Print or save as PDF', sub: 'Print', keywords: 'executive brief resume cv pdf print', run: () => setTimeout(() => window.print(), 120) },
+    { group: 'External', label: 'Open LinkedIn profile', sub: 'linkedin.com ↗', keywords: 'social profile', run: () => openExternal('https://www.linkedin.com/in/robert-jurgens-fcas-352017143/', 'linkedin') },
     { group: 'External', label: 'Open GitHub (@SinisterRob)', sub: 'github.com ↗', keywords: 'code repos rust', run: () => openExternal('https://github.com/SinisterRob', 'github') },
-    { group: 'External', label: 'Open reserving-kernels Crate', sub: 'reserving-kernels ↗', keywords: 'rust crate reserving mack odp', run: () => openExternal('https://github.com/SinisterRob/reserving-kernels', 'reserving_kernels') },
-    { group: 'External', label: 'Open pricing-kernels Crate', sub: 'pricing-kernels ↗', keywords: 'rust crate pricing glm ilf mbbefd credibility ncci', run: () => openExternal('https://github.com/SinisterRob/pricing-kernels', 'pricing_kernels') },
-    { group: 'External', label: 'Inspect Rust WASM Kernel Source', sub: 'excess_layers.rs ↗', keywords: 'rust wasm source', run: () => openExternal('https://github.com/SinisterRob/SinisterRob.github.io/blob/main/src/excess_layers.rs', 'rust_source') },
+    { group: 'External', label: 'Open reserving-kernels', sub: 'reserving-kernels ↗', keywords: 'rust crate reserving mack odp', run: () => openExternal('https://github.com/SinisterRob/reserving-kernels', 'reserving_kernels') },
+    { group: 'External', label: 'Open pricing-kernels', sub: 'pricing-kernels ↗', keywords: 'rust crate pricing glm ilf mbbefd credibility ncci', run: () => openExternal('https://github.com/SinisterRob/pricing-kernels', 'pricing_kernels') },
+    { group: 'External', label: 'View the Rust source', sub: 'excess_layers.rs ↗', keywords: 'inspect rust wasm kernel source', run: () => openExternal('https://github.com/SinisterRob/SinisterRob.github.io/blob/main/src/excess_layers.rs', 'rust_source') },
   ];
-
-  function scrollBehavior() {
-    return window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth';
-  }
 
   function jumpTo(hash, target) {
     track('nav_click', { target, source: 'command_palette' });
-    const el = document.querySelector(hash);
-    if (el) { window.location.hash = hash; el.scrollIntoView({ behavior: scrollBehavior() }); }
-    else window.location.hash = hash;
+    window.location.hash = hash;
   }
 
   function runLabPreset(attach, limit, tailIndex, name) {
@@ -530,6 +504,7 @@ function initCommandPalette() {
       `${item.label} ${item.sub} ${item.group} ${item.keywords}`.toLowerCase().includes(q),
     );
     selectedIndex = 0;
+    list.scrollTop = 0;
 
     if (!filtered.length) {
       list.innerHTML = '<p class="cmd-empty" role="presentation">No matching sections or actions.</p>';
@@ -545,7 +520,7 @@ function initCommandPalette() {
         html.push(`<div class="cmd-group-label" role="presentation">${item.group}</div>`);
       }
       html.push(
-        `<button type="button" id="cmd-opt-${idx}" class="cmd-item ${idx === selectedIndex ? 'is-selected' : ''}" role="option" aria-selected="${idx === selectedIndex}" data-cmd-idx="${idx}"><span>${item.label}</span><span class="cmd-item-sub">${item.sub}</span></button>`,
+        `<button type="button" id="cmd-opt-${idx}" class="cmd-item" tabindex="-1" role="option" aria-selected="${idx === selectedIndex}" data-cmd-idx="${idx}"><span>${item.label}</span><span class="cmd-item-sub">${item.sub}</span></button>`,
       );
     });
     list.innerHTML = html.join('');
@@ -554,44 +529,28 @@ function initCommandPalette() {
 
   function updateSelection(next) {
     if (!filtered.length) return;
+    byId(`cmd-opt-${selectedIndex}`).setAttribute('aria-selected', 'false');
     selectedIndex = (next + filtered.length) % filtered.length;
-    const buttons = [...list.querySelectorAll('.cmd-item')];
-    buttons.forEach((btn, idx) => {
-      const sel = idx === selectedIndex;
-      btn.classList.toggle('is-selected', sel);
-      btn.setAttribute('aria-selected', String(sel));
-      if (sel) btn.scrollIntoView({ block: 'nearest' });
-    });
-    input.setAttribute('aria-activedescendant', `cmd-opt-${selectedIndex}`);
+    const selected = byId(`cmd-opt-${selectedIndex}`);
+    selected.setAttribute('aria-selected', 'true');
+    input.setAttribute('aria-activedescendant', selected.id);
+    selected.scrollIntoView({ block: 'nearest' });
   }
-
-  let restoreFocusEl = null;
-  let skipRestoreFocus = false;
 
   function execute(idx) {
     const item = filtered[idx];
     if (!item) return;
-    skipRestoreFocus = true;
     dialog.close();
     item.run();
   }
 
   function openPalette() {
     if (dialog.open) return;
-    restoreFocusEl = document.activeElement instanceof HTMLElement ? document.activeElement : trigger;
-    skipRestoreFocus = false;
     input.value = '';
     renderList('');
     dialog.showModal();
     input.focus();
   }
-
-  dialog.addEventListener('close', () => {
-    if (!skipRestoreFocus) {
-      (restoreFocusEl || trigger).focus();
-    }
-    skipRestoreFocus = false;
-  });
 
   trigger.addEventListener('click', openPalette);
   closeBtn?.addEventListener('click', () => dialog.close());
@@ -631,7 +590,7 @@ function initCommandPalette() {
 }
 
 async function loadModel() {
-  const url = new URL('./excess_layers.wasm?v=20261215', import.meta.url);
+  const url = new URL('./excess_layers.wasm?v=20261218c', import.meta.url);
   if (typeof WebAssembly.instantiateStreaming === 'function') {
     try {
       const { instance } = await WebAssembly.instantiateStreaming(fetch(url));
@@ -716,12 +675,8 @@ const ILF_GRID = (() => {
   return g;
 })();
 
-function renderIlf(svg, plotWidth, lev, tail, attach, limit, ilf) {
+function renderIlf(svg, plotWidth, curves, tail, attach, limit, ilf) {
   const narrow = (plotWidth || 540) < 420;
-  const curves = TAILS.map((_, tailIndex) => {
-    const base = Math.max(1e-6, lev(tailIndex, attach));
-    return ILF_GRID.map(l => [l, lev(tailIndex, l) / base]);
-  });
   const maxIlf = Math.max(...curves.map(pts => pts.at(-1)[1]), ilf);
   const { high, ticks: yTicks } = ilfAxisScale(maxIlf);
 
@@ -915,6 +870,21 @@ function showModel(exports) {
   const activeDensity = (t, x) =>
     model === 'spliced' && hasSpliced ? spDensity(body, t, x) : lnDensity(t, x);
 
+  // The three ILF curves share an attachment. Changing the top only moves the marker.
+  let ilfCurves;
+  let curveKey;
+  function getCurves(attach) {
+    const key = `${model}:${body}:${attach}`;
+    if (key !== curveKey) {
+      ilfCurves = TAILS.map((_, i) => {
+        const base = Math.max(1e-6, activeLev(i, attach));
+        return ILF_GRID.map(limit => [limit, activeLev(i, limit) / base]);
+      });
+      curveKey = key;
+    }
+    return ilfCurves;
+  }
+
   const pdfCache = new Map();
   function ensurePdfData() {
     const key = model === 'spliced' ? `spliced:${body}` : 'lognormal';
@@ -968,7 +938,7 @@ function showModel(exports) {
     const note = byId('plot-note');
     note.hidden = view === 'ilf';
     if (view === 'ilf') {
-      lastPlot = renderIlf(svg, plotWidth, activeLev, tail, attach, limit, ilf);
+      lastPlot = renderIlf(svg, plotWidth, getCurves(attach), tail, attach, limit, ilf);
       chartTitleLabel.textContent = 'Loss-only ILF';
       key.innerHTML = TAILS.map((name, i) => `<span class="ref-${i}${tail === i ? ' current' : ''}">${name}</span>`).join('');
       note.textContent = '';

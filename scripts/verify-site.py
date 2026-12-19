@@ -196,6 +196,20 @@ const fs = require("fs");
   assert.strictEqual(ex.simulation_hits(), 1);
   assert.ok(Math.abs(rare - ex.simulation_se()) < 1e-10);
 
+  // Compare a reused simulation with a fresh module after each distribution change.
+  const module = await WebAssembly.compile(fs.readFileSync("excess_layers.wasm"));
+  function stats(e, body, tail, top) {
+    const mean = body === null ? e.simulated_layer(tail, 100000, top, 1)
+      : e.spliced_simulated_layer(body, tail, 100000, top, 1);
+    return [mean, e.simulation_hits(), e.simulation_se()];
+  }
+  for (const [body, tail] of [[null, 1], [null, 2], [0, 2], [1, 2], [1, 0], [null, 1]]) {
+    for (const top of [350000, 1000000]) {
+      const fresh = new WebAssembly.Instance(module).exports;
+      assert.deepStrictEqual(stats(ex, body, tail, top), stats(fresh, body, tail, top));
+    }
+  }
+
   const rk = (await WebAssembly.instantiate(fs.readFileSync("reserving_kernels.wasm"))).instance.exports;
   for (const fn of ["memory", "rk_n_max", "rk_tri_ptr", "rk_chain_ladder", "rk_mack", "rk_cape_cod"]) {
     assert.ok(fn in rk, `reserving_kernels.wasm missing ${fn}`);
@@ -441,6 +455,14 @@ def run_browser_checks(failures: list[str]) -> None:
                 failures.append("Rare losses rounded to zero or compared using unstable relative error")
             page.click('[data-severity-model="spliced"]')
             page.keyboard.press("Control+k")
+            page.keyboard.press("ArrowUp")
+            active = page.get_attribute("#cmd-input", "aria-activedescendant")
+            if active != page.get_attribute('#cmd-list [aria-selected="true"]', 'id'):
+                failures.append("Quick jump selection is out of sync")
+            page.keyboard.press("Tab")
+            if not page.locator("#cmd-close:focus").count():
+                failures.append("Quick jump has extra tab stops")
+            page.keyboard.press("Shift+Tab")
             page.fill("#cmd-input", "high")
             page.press("#cmd-input", "Enter")
             page.wait_for_function("location.hash === '#lab'", timeout=3000)
@@ -452,6 +474,14 @@ def run_browser_checks(failures: list[str]) -> None:
                 page.wait_for_selector("#reserving-lab[data-ready]", timeout=8000)
                 if not page.is_visible("#reserving-title") or page.is_visible("#slide-ilf"):
                     failures.append(f"Wrong panel on {path}")
+            page.set_viewport_size({"width": 375, "height": 700})
+            page.locator("#menu-toggle").press("Enter")
+            page.keyboard.press("Tab")
+            if not page.locator("#primary-nav a:first-child:focus").count():
+                failures.append("Menu does not lead to the first navigation link")
+            page.keyboard.press("Escape")
+            if page.is_visible("#primary-nav") or not page.locator("#menu-toggle:focus").count():
+                failures.append("Escape should close navigation and return focus to Menu")
             static = browser.new_page(java_script_enabled=False)
             static.goto(base_url + "/reserving/", wait_until="domcontentloaded")
             if not static.is_visible("#reserving-title") or static.is_visible("#slide-ilf"):
@@ -468,6 +498,10 @@ def run_browser_checks(failures: list[str]) -> None:
                     page.goto(base_url + path, wait_until="domcontentloaded")
                     if page.get_attribute("link[rel=canonical]", "href") != "https://sinisterrob.github.io" + path:
                         failures.append(f"Incorrect canonical on {path}")
+                    if folder == "methods":
+                        for target in ("rust", "result"):
+                            if not page.locator(f'.jumps a[href="#{target}"]').count() or not page.locator("#" + target).count():
+                                failures.append(f"Missing jump to {target} on {path}")
                     for width in (320, 1280):
                         page.set_viewport_size({"width": width, "height": 900})
                         if page.evaluate("document.documentElement.scrollWidth > innerWidth"):

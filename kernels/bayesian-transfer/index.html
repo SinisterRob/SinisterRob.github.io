@@ -58,21 +58,21 @@
     })();
   </script>
 
-  <link rel="stylesheet" href="/base.css?v=1">
+  <link rel="stylesheet" href="/base.css?v=2">
   <script defer src="https://cloud.umami.is/script.js" data-website-id="243f7a71-e9b3-4152-a72c-cc99fc4e9788" data-domains="sinisterrob.github.io" data-exclude-hash="true" data-performance="true" data-errors="true" data-environment="production" data-before-send="umamiBeforeSend"></script>
   <script src="/theme.js" defer></script>
-  <link rel="stylesheet" href="/reference.css?v=2">
+  <link rel="stylesheet" href="/reference.css?v=3">
   <script type="application/ld+json">{"@context": "https://schema.org", "@type": "WebPage", "url": "https://sinisterrob.github.io/kernels/bayesian-transfer/", "name": "Bayesian transfer learning in Rust · bayesian-transfer-kernels", "description": "Combine historical and current experience, estimate a common event rate or update an estimate over time.", "author": {"@type": "Person", "name": "Robert Jurgens", "url": "https://sinisterrob.github.io/"}}</script>
-  <script src="/reference.js?v=2" defer></script>
+  <script src="/reference.js?v=3" defer></script>
 </head>
 <body class="reference">
   <a class="skip-link" href="#main">Skip to content</a>
   <header class="site-header">
     <div class="wrap header-inner">
-      <a class="brand" href="/" aria-label="Robert Jurgens, FCAS home"><span class="monogram">RJ</span>
-        <span class="brand-text"><span class="brand-name">Robert Jurgens</span><span class="brand-cred">FCAS</span></span>
+      <a class="brand" href="/" aria-label="RJ Robert Jurgens FCAS — Home"><span class="monogram">RJ</span>
+        <span class="brand-text"><span class="brand-name">Robert Jurgens</span> <span class="brand-cred">FCAS</span></span>
       </a>
-      <nav aria-label="Main"><a href="/#lab">Pricing</a><a href="/reserving/#lab">Reserving</a><a href="/kernels/">Kernels</a><button class="theme-toggle" id="theme-toggle" type="button" aria-pressed="false" aria-label="Switch color theme" title="Toggle light / dark theme">
+      <nav aria-label="Main"><a href="/#lab">Pricing</a><a href="/reserving/#lab">Reserving</a><a href="/kernels/" aria-current="location">Kernels</a><button class="theme-toggle" id="theme-toggle" type="button" aria-pressed="false" aria-label="Switch color theme" title="Toggle light / dark theme">
             <svg class="icon-sun" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
               <circle cx="12" cy="12" r="4"/>
               <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"/>
@@ -92,8 +92,8 @@
 <a href="/methods/kalman-smoothing/"><span>Kalman filtering and smoothing<small>How does a later observation change the estimate for a missing reading?</small></span></a></div>
 <h2>When to use it</h2><p>If all I have is a prior estimate and its standard error, I start with Gaussian transfer and vary the assumed difference between populations. With the underlying experience, I can also discount the historical likelihood using a power prior.</p></article>
 <aside><h2>Add to a Rust project</h2>
-<div class="code-head"><span>Terminal</span>
-<button type="button" data-copy="commands" id="copy-commands" aria-live="polite" hidden>Copy</button></div>
+<div class="code-head"><span id="commands-label">Terminal</span>
+<button type="button" data-copy="commands" id="copy-commands" aria-labelledby="copy-commands commands-label" aria-live="polite" hidden>Copy</button></div>
 <pre tabindex="0" aria-label="Terminal"><code id="commands">cargo add bayesian-transfer-kernels@=0.2.0</code></pre>
 <p>Requires Rust 1.97 or later.</p><div class="resources"><a href="https://docs.rs/bayesian-transfer-kernels/0.2.0/">API docs</a><a href="https://github.com/SinisterRob/bayesian-transfer-kernels">GitHub</a><a href="https://crates.io/crates/bayesian-transfer-kernels">crates.io</a><a href="/methods/gaussian-transfer/">Gaussian demo</a><a href="https://github.com/SinisterRob/bayesian-transfer-kernels#performance">Timings</a></div></aside></div>
   </main>
