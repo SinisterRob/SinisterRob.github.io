@@ -1,5 +1,13 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="RJ">
-  <rect width="64" height="64" rx="14" fill="#9e3a12"/>
-  <rect x="4" y="4" width="56" height="56" rx="11" fill="none" stroke="#fdfcf9" stroke-opacity=".24" stroke-width="1.5"/>
-  <text x="32" y="42" text-anchor="middle" fill="#fdfcf9" font-family="Georgia, 'Times New Roman', serif" font-size="29" font-weight="400" letter-spacing="-1">RJ</text>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="Robbit, a robot rabbit hatching from an egg">
+  <g fill="#fffaf0" stroke="#252328" stroke-width="3.5" stroke-linejoin="round" stroke-linecap="round">
+    <!-- Ears and head -->
+    <path d="M19 25C14 19 7 7 13 4s13 8 15 16h8C38 10 42 0 49 3s1 16-4 22"/>
+    <path stroke="#ee8b51" stroke-width="4" d="m16 10 6 10m25-11-5 11"/>
+    <rect x="9" y="18" width="46" height="34" rx="15"/>
+    <rect x="15" y="23" width="34" height="15" rx="7.5" fill="#252328" stroke="none"/>
+    <path d="M25 29v3m14-3v3" stroke="#fffaf0" stroke-width="4.5"/>
+    <!-- Cracked shell -->
+    <path fill="#b84619" d="m6 38 9 9 8-4 9 7 9-7 8 4 9-9c-1 15-11 24-26 24S7 53 6 38Z"/>
+    <path stroke="#ffce87" stroke-width="4" d="M23 53h0m9 3h0m9-3h0"/>
+  </g>
 </svg>

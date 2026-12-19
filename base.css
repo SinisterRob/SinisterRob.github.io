@@ -1,3 +1,11 @@
+@font-face {
+  font-family: "Rec Mono Semicasual";
+  src: url("/assets/rec-mono-semicasual-bold.woff2") format("woff2");
+  font-weight: 700;
+  font-display: swap;
+  unicode-range: U+0041-005A;
+}
+
 :root,
 :root[data-theme="light"] {
   color-scheme: light;
@@ -196,31 +204,18 @@ code {
 .brand {
   display: inline-flex;
   align-items: center;
-  gap: 0.7rem;
+  gap: var(--space-2);
   text-decoration: none;
   min-width: 0;
 }
 
-.monogram {
-  display: inline-grid;
-  place-items: center;
-  width: 2rem;
-  height: 2rem;
+.brand-mark {
   flex: none;
-  border-radius: 0.44rem;
-  background: var(--accent);
-  color: var(--on-accent);
-  font-family: var(--serif);
-  font-size: 0.98rem;
-  font-weight: 500;
-  letter-spacing: -0.02em;
-  box-shadow: inset 0 0 0 1.5px rgba(253, 252, 249, 0.22);
-  transition: transform 0.18s ease, background 0.15s ease;
+  transition: transform 0.18s ease;
 }
 
-.brand:hover .monogram {
-  background: var(--accent-hover);
-  transform: translateY(-1px);
+.brand:hover .brand-mark {
+  transform: translateY(-2px);
 }
 
 .brand-text {
@@ -237,9 +232,9 @@ code {
 }
 
 .brand-cred {
-  font-family: var(--mono);
-  font-size: 0.71rem;
-  font-weight: 600;
+  font-family: "Rec Mono Semicasual", var(--mono);
+  font-size: 0.75rem;
+  font-weight: 700;
   letter-spacing: 0.06em;
   color: var(--accent);
 }
@@ -275,5 +270,5 @@ code {
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
   *, *::before, *::after { transition: none !important; animation: none !important; }
-  .brand:hover .monogram { transform: none; }
+  .brand:hover .brand-mark { transform: none; }
 }

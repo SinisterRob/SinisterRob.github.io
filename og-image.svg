@@ -13,9 +13,19 @@
   <rect x="28" y="28" width="1144" height="8" rx="4" fill="#9e3a12"/>
 
   <!-- Author and domain -->
-  <rect x="82" y="84" width="56" height="56" rx="12" fill="#9e3a12"/>
-  <rect x="85.5" y="87.5" width="49" height="49" rx="9" fill="none" stroke="#fdfcf9" stroke-opacity="0.25" stroke-width="1.5"/>
-  <text x="110" y="121" text-anchor="middle" fill="#fdfcf9" font-family="Georgia, 'Times New Roman', serif" font-size="27" font-weight="500">RJ</text>
+  <svg x="82" y="84" width="56" height="56" viewBox="0 0 64 64">
+    <g fill="#fffaf0" stroke="#252328" stroke-width="3.5" stroke-linejoin="round" stroke-linecap="round">
+      <!-- Ears and head -->
+      <path d="M19 25C14 19 7 7 13 4s13 8 15 16h8C38 10 42 0 49 3s1 16-4 22"/>
+      <path stroke="#ee8b51" stroke-width="4" d="m16 10 6 10m25-11-5 11"/>
+      <rect x="9" y="18" width="46" height="34" rx="15"/>
+      <rect x="15" y="23" width="34" height="15" rx="7.5" fill="#252328" stroke="none"/>
+      <path d="M25 29v3m14-3v3" stroke="#fffaf0" stroke-width="4.5"/>
+      <!-- Cracked shell -->
+      <path fill="#b84619" d="m6 38 9 9 8-4 9 7 9-7 8 4 9-9c-1 15-11 24-26 24S7 53 6 38Z"/>
+      <path stroke="#ffce87" stroke-width="4" d="M23 53h0m9 3h0m9-3h0"/>
+    </g>
+  </svg>
 
   <text x="156" y="106" fill="#9e3a12" font-family="ui-monospace, 'SF Mono', Menlo, Consolas, monospace" font-size="15" font-weight="600" letter-spacing="1.8">ROBERT JURGENS, FCAS</text>
   <text x="156" y="130" fill="#525b66" font-family="ui-monospace, 'SF Mono', Menlo, Consolas, monospace" font-size="14" letter-spacing="0.6">sinisterrob.github.io</text>

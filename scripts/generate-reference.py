@@ -52,7 +52,8 @@ def page(path, title, description, body, kind='WebPage'):
   <a class="skip-link" href="#main">Skip to content</a>
   <header class="site-header">
     <div class="wrap header-inner">
-      <a class="brand" href="/" aria-label="RJ Robert Jurgens FCAS — Home"><span class="monogram">RJ</span>
+      <a class="brand" href="/" aria-label="Robert Jurgens FCAS — Home">
+        <img class="brand-mark" src="/favicon.svg" width="38" height="38" alt="" title="Robbit">
         <span class="brand-text"><span class="brand-name">Robert Jurgens</span> <span class="brand-cred">FCAS</span></span>
       </a>
       <nav aria-label="Main"><a href="/#lab">Pricing</a><a href="/reserving/#lab">Reserving</a><a href="/kernels/" aria-current="{'page' if path == '/kernels/' else 'location'}">Kernels</a>{toggle}</nav>
