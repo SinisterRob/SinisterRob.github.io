@@ -10,8 +10,9 @@ origin = 'https://sinisterrob.github.io'
 github = 'https://github.com/SinisterRob/'
 home = (root / 'index.html').read_text()
 # Share the site's font imports, saved theme and analytics opt-out logic.
-end = 'data-before-send="umamiBeforeSend"></script>'
-head = home[home.index('<link rel="preconnect"'):home.index(end) + len(end)]
+head = home.split('<!-- Shared head -->')[1].split('<!-- End shared head -->')[0].strip()
+toggle_start = home.index('<button class="theme-toggle"')
+toggle = home[toggle_start:home.index('</button>', toggle_start) + len('</button>')]
 pages = {}
 files = {}
 catalog = []
@@ -43,9 +44,9 @@ def page(path, title, description, body, kind='WebPage'):
   <meta property="og:url" content="{url}">
   <meta property="og:type" content="website">
   {head}
-  <link rel="stylesheet" href="/reference.css">
+  <link rel="stylesheet" href="/reference.css?v=2">
   <script type="application/ld+json">{json.dumps(structured, ensure_ascii=False)}</script>
-  <script src="/reference.js" defer></script>
+  <script src="/reference.js?v=2" defer></script>
 </head>
 <body class="reference">
   <a class="skip-link" href="#main">Skip to content</a>
@@ -54,7 +55,7 @@ def page(path, title, description, body, kind='WebPage'):
       <a class="brand" href="/" aria-label="Robert Jurgens, FCAS home"><span class="monogram">RJ</span>
         <span class="brand-text"><span class="brand-name">Robert Jurgens</span><span class="brand-cred">FCAS</span></span>
       </a>
-      <nav aria-label="Main"><a href="/#lab">Labs</a><a href="/kernels/">Kernels</a><button id="theme" hidden>Theme</button></nav>
+      <nav aria-label="Main"><a href="/#lab">Pricing</a><a href="/reserving/#lab">Reserving</a><a href="/kernels/">Kernels</a>{toggle}</nav>
     </div>
   </header>
   <main id="main" class="wrap" tabindex="-1">
@@ -65,59 +66,65 @@ def page(path, title, description, body, kind='WebPage'):
 </html>
 '''
 
-def method_rows(key):
-    return ''.join(f'''<a class="row" href="/methods/{m.slug}/"><span>{esc(m.title)}<small>{esc(m.question)}</small></span><span aria-hidden="true">→</span></a>'''
-                   for m in methods if m.library == key)
+def rows(key, *, detail=False):
+    items = []
+    for m in methods:
+        if m.library == key:
+            note = f'<small>{esc(m.question)}</small>' if detail else ''
+            items.append(f'<a href="/methods/{m.slug}/"><span>{esc(m.title)}{note}</span></a>')
+    return '<div class="rows">' + '\n'.join(items) + '</div>'
 
 def resources(key, current=None):
     lib = libraries[key]
-    urls = [(github + lib.name, 'GitHub ↗'), ('https://crates.io/crates/' + lib.name, 'crates.io ↗'),
-            (f'https://docs.rs/{lib.name}/{lib.version}/', 'API docs ↗')]
+    links = [(f'https://docs.rs/{lib.name}/{lib.version}/', 'API docs'),
+             (github + lib.name, 'GitHub'), ('https://crates.io/crates/' + lib.name, 'crates.io')]
     if key == 'bayesian-transfer':
-        urls.extend([(demo_path, 'Interactive demo →'), (github + lib.name + '#performance', 'Benchmark chart ↗')])
+        links.extend([(demo_path, 'Gaussian demo'), (github + lib.name + '#performance', 'Timings')])
     if key == 'reserving':
-        urls.append(('/reserving/#lab', 'Reserving lab →'))
+        links.append(('/reserving/#lab', 'Reserving lab'))
     if key == 'pricing':
-        urls.append(('/#lab', 'Excess layer lab →'))
-    return '<div class="resources">' + ''.join(link(*pair) for pair in urls if pair[0] != current) + '</div>'
+        links.append(('/#lab', 'Excess layer lab'))
+    return '<div class="resources">' + ''.join(link(*entry) for entry in links if entry[0] != current) + '</div>'
 
 def directory():
-    rows = ''
-    for i, (key, lib) in enumerate(libraries.items(), 1):
-        rows += f'''<section class="entry">
-  <div><span class="eyebrow">0{i} / v{lib.version}</span>
-    <h2>{link('/kernels/' + key + '/', lib.title + ' →')}</h2>
-    <code>{lib.name}</code><p>{lib.summary}</p>
+    sections = ''.join(f'''<section class="entry">
+  <div><h2>{link('/kernels/' + key + '/', lib.title)}</h2>
+    <span class="package">{lib.name} · v{lib.version}</span>
   </div>
-  <div class="rows">{method_rows(key)}</div>
-</section>'''
+  {rows(key)}
+</section>''' for key, lib in libraries.items())
     page('/kernels/', 'Actuarial and Bayesian libraries in Rust',
-         'Explore four Rust libraries for insurance pricing, loss reserving, portfolio risk and Bayesian inference with tested examples and interactive models.',
+         'Rust libraries and worked examples for insurance pricing, loss reserving, portfolio risk and Bayesian inference.',
          f'''<div class="intro"><div>
-  <p class="eyebrow">Open-source software / Rust</p>
+  <p class="eyebrow">Open source / Rust</p>
   <h1>Actuarial and Bayesian kernels</h1>
-  <p class="lead">Pick a calculation to see the assumptions, run the Rust example and check the answer.</p>
-  <div class="resources"><a href="/kernels/catalog.json">View the method catalog (JSON) →</a></div>
+  <p class="lead">Each example includes the assumptions, Rust code and the result I get.</p>
 </div>
 <a class="feature" href="{demo_path}">
-  <span class="eyebrow">Interactive / WebAssembly</span>
-  <h2>How much should you borrow from history?</h2>
+  <span class="eyebrow">Bayesian transfer</span>
+  <h2>How much weight would you give the new experience?</h2>
   <div class="weights" aria-hidden="true"><span></span></div>
   <div class="labels"><span>Historical 76.2%</span><span>New 23.8%</span></div>
-  <strong>Try Gaussian transfer →</strong>
+  <strong>Change the assumptions →</strong>
 </a></div>
-{rows}''', 'CollectionPage')
+<div class="directory-head"><span>Rust library</span><span>Worked examples</span></div>
+{sections}''', 'CollectionPage')
 
 def library_page(key, lib):
     page('/kernels/' + key + '/', lib.title + ' in Rust · ' + lib.name, lib.summary,
-         f'''<div class="crumb"><a href="/kernels/">All kernels</a> / {lib.name} {lib.version}</div>
+         f'''<div class="crumb"><a href="/kernels/">Kernels</a> / {lib.name} · v{lib.version}</div>
 <h1>{lib.title} in Rust</h1><p class="lead">{lib.summary}</p>
-{resources(key)}
-<div class="columns"><div><h2>Worked examples</h2><div class="rows">{method_rows(key)}</div>
-<h2>Choosing a method</h2><p>{lib.guidance}</p></div>
-<aside><h2>Installation</h2><p>In a Rust project, run</p>
-<pre><code>cargo add {lib.name}@={lib.version}</code></pre>
-<p>Examples use Rust 1.97 or later. Keep Cargo.lock to reproduce the dependency versions.</p></aside></div>''')
+<div class="columns"><article><h2>Worked examples</h2>{rows(key, detail=True)}
+<h2>When to use it</h2><p>{lib.guidance}</p></article>
+<aside><h2>Add to a Rust project</h2>
+{code_box('cargo add ' + lib.name + '@=' + lib.version, 'Terminal')}
+<p>Requires Rust 1.97 or later.</p>{resources(key)}</aside></div>''')
+
+def code_box(code, label, ident='commands'):
+    button_id = "copy" if ident == "snippet" else "copy-commands"
+    return f'''<div class="code-head"><span>{label}</span>
+<button type="button" data-copy="{ident}" id="{button_id}" aria-live="polite" hidden>Copy</button></div>
+<pre tabindex="0" aria-label="{label}"><code id="{ident}">{esc(code.rstrip())}</code></pre>'''
 
 def method_page(m):
     lib = libraries[m.library]
@@ -129,32 +136,34 @@ def method_page(m):
                         question=m.question, inputs=m.inputs, assumptions=m.caution,
                         rust=m.code, expected_stdout=m.result, reference=m.source_url,
                         docs=f'https://docs.rs/{lib.name}/{lib.version}/'))
+    setup = f'cargo new --bin {m.slug}\ncd {m.slug}\n{install}'
+    related = [link('/methods/' + other.slug + '/', other.title) for other in methods
+               if other.library == m.library and other != m]
+    more = '<h2>Related examples</h2>' + ''.join(related) if related else ''
     page(path, m.title + ' in Rust', m.question + ' Worked example using ' + lib.name + '.',
-         f'''<div class="crumb"><a href="/kernels/">All kernels</a> / {link(libpath, lib.title)}</div>
-<h1>{esc(m.title)}</h1><p class="lead">{esc(m.question)}</p>
+         f'''<div class="crumb"><a href="/kernels/">Kernels</a> / {link(libpath, lib.title)}</div>
+<h1>{esc(m.title)}</h1>
+<div class="question"><p class="lead">{esc(m.question)}</p><a href="#rust">Rust code ↓</a></div>
 <div class="columns"><article>
 {demo if path == demo_path else ''}
-<h2>Worked example</h2>
+<h2>Calculation</h2>
 <p>{esc(m.inputs)}</p>
 <div class="formula">{esc(m.formula)}</div>
 <p>{esc(m.explanation)}</p>
-<h2>What to watch for</h2><p>{esc(m.caution)}</p>
-<h2 id="rust">Run it in Rust</h2>
-<p>From an empty directory with Rust 1.97 or later, run these commands.</p>
-<pre><code>cargo new --bin {m.slug}
-cd {m.slug}
-{install}</code></pre>
-<p>Replace <code>src/main.rs</code> with this example.</p>
-<div class="code-head"><code>src/main.rs</code><button id="copy" hidden>Copy code</button></div>
-<pre class="source" tabindex="0" aria-label="Rust source"><code id="snippet">{esc(m.code.rstrip())}</code></pre>
-<p>Run <code>cargo run --locked --quiet</code>. The default inputs give</p>
-<pre><code>{esc(m.result)}</code></pre>
-<h2>Further reading</h2><p>{link(m.source_url, m.source + ' ↗')}</p>
+<p class="caution">{esc(m.caution)}</p>
+<h2 id="rust">Reproduce the result</h2>
+<p>Create a project with Rust 1.97 or later.</p>
+{code_box(setup, 'Terminal')}
+<p>Replace <code>src/main.rs</code> with the following.</p>
+{code_box(m.code, 'src/main.rs', 'snippet')}
+<p>Run <code>cargo run --locked --quiet</code>.</p>
+<pre class="result"><code>{esc(m.result)}</code></pre>
+<p class="source">Reference · {link(m.source_url, m.source + ' ↗')}</p>
 </article><aside>
-  <span class="eyebrow">Rust library</span><h2>{link(libpath, lib.name)}</h2>
-  <p>Version {lib.version}</p><code>{esc(m.symbol)}</code>
+  <span class="eyebrow">Rust library · v{lib.version}</span>
+  <h2>{link(libpath, lib.name)}</h2><code>{esc(m.symbol)}</code>
   {resources(m.library, path)}
-  <a href="#rust">Jump to code ↓</a>
+{more}
 </aside></div>''', 'TechArticle')
 
 def generate():

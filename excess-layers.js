@@ -1,4 +1,4 @@
-import { selectLab, updateScenario, settings, dataTable } from './labs.js?v=20261216b';
+import { selectLab, updateScenario, settings, dataTable } from './labs.js?v=20261218b';
 
 const GROUND_UP_MEAN = 100_000;
 const MIN_VALUE = 25_000;
@@ -297,51 +297,6 @@ function initAnalytics() {
   });
 }
 
-let toggleThemeFn = () => {};
-
-function initTheme() {
-  const root = document.documentElement;
-  const button = byId('theme-toggle');
-  const themeColor = document.querySelector('meta[name="theme-color"]');
-
-  function apply(theme) {
-    root.dataset.theme = theme;
-    const isDark = theme === 'dark';
-    const next = isDark ? 'light' : 'dark';
-    button.setAttribute('aria-pressed', String(isDark));
-    button.setAttribute('aria-label', `Switch to ${next} theme`);
-    button.title = `Switch to ${next} theme`;
-    if (themeColor) {
-      themeColor.content = isDark ? '#0e1013' : '#f7f4ee';
-    }
-  }
-
-  let initial = root.dataset.theme === 'dark' ? 'dark' : 'light';
-  try {
-    const saved = localStorage.getItem('rj-theme');
-    if (saved === 'dark' || saved === 'light') {
-      initial = saved;
-    } else if (window.matchMedia('(prefers-color-scheme: dark)').matches) {
-      initial = 'dark';
-    }
-  } catch {
-    // Keep pre-paint theme when storage is unavailable.
-  }
-
-  apply(initial);
-  toggleThemeFn = () => {
-    const next = root.dataset.theme === 'dark' ? 'light' : 'dark';
-    apply(next);
-    track('theme_toggle', { to: next });
-    try {
-      localStorage.setItem('rj-theme', next);
-    } catch {
-      // Theme toggle still works for the current session without storage.
-    }
-  };
-  button.addEventListener('click', toggleThemeFn);
-}
-
 let copyEmailFn = async () => false;
 
 function initCopyEmail() {
@@ -398,23 +353,6 @@ function initCopyEmail() {
   };
 
   button.addEventListener('click', copyEmailFn);
-}
-
-function initNavInert() {
-  const primary = byId('primary-nav');
-  const mobile = byId('mobile-nav');
-  if (!primary || !mobile) return;
-  const mq = window.matchMedia('(max-width: 56rem)');
-  function sync() {
-    const isMobile = mq.matches;
-    primary.inert = isMobile;
-    primary.setAttribute('aria-hidden', String(isMobile));
-    mobile.inert = !isMobile;
-    mobile.setAttribute('aria-hidden', String(!isMobile));
-  }
-  if (typeof mq.addEventListener === 'function') mq.addEventListener('change', sync);
-  else if (typeof mq.addListener === 'function') mq.addListener(sync);
-  sync();
 }
 
 function initScrollOrientation() {
@@ -497,55 +435,6 @@ function initScrollOrientation() {
   update();
 }
 
-function initReveal() {
-  const sections = [...document.querySelectorAll('[data-reveal]')];
-  if (!sections.length) return;
-  if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-
-  function sweepVisible() {
-    const threshold = window.innerHeight * 0.96;
-    sections.forEach(el => {
-      if (!el.classList.contains('is-pending')) return;
-      const rect = el.getBoundingClientRect();
-      // Reveal if entering viewport OR already scrolled past (prevents stuck hidden sections on fast scroll / anchor jumps)
-      if (rect.top <= threshold) {
-        el.classList.remove('is-pending');
-      }
-    });
-  }
-
-  const fold = window.innerHeight * 0.96;
-  sections.forEach(el => {
-    const rect = el.getBoundingClientRect();
-    if (rect.top > fold) {
-      el.classList.add('is-pending');
-    }
-  });
-
-  if ('IntersectionObserver' in window) {
-    const observer = new IntersectionObserver(
-      entries => {
-        entries.forEach(entry => {
-          if (entry.isIntersecting || entry.boundingClientRect.top <= window.innerHeight) {
-            entry.target.classList.remove('is-pending');
-            observer.unobserve(entry.target);
-          }
-        });
-      },
-      { rootMargin: '0px 0px 40px 0px', threshold: 0.01 },
-    );
-    sections.forEach(el => {
-      if (el.classList.contains('is-pending')) observer.observe(el);
-    });
-  }
-
-  window.addEventListener('scroll', sweepVisible, { passive: true });
-  window.addEventListener('hashchange', sweepVisible);
-  window.addEventListener('beforeprint', () => {
-    sections.forEach(el => el.classList.remove('is-pending'));
-  });
-}
-
 function initMethodologyDrawer() {
   const drawer = byId('method-drawer');
   if (!drawer) return;
@@ -581,14 +470,16 @@ function initCommandPalette() {
     { group: 'Navigate', label: 'Open loss reserving', sub: 'Mack', keywords: 'reserves reserving BF chain ladder cape cod', run: () => { selectLab(1); jumpTo('#lab', 'lab'); } },
     { group: 'Navigate', label: 'Core Capabilities', sub: '#work', keywords: 'pricing xll excel monte carlo capital', run: () => jumpTo('#work', 'work') },
     { group: 'Navigate', label: 'Career Experience', sub: '#experience', keywords: 'edgewater oliver wyman tokio marine', run: () => jumpTo('#experience', 'experience') },
-    { group: 'Navigate', label: 'Independent Research', sub: '#interests', keywords: 'reserving quant bayesian', run: () => jumpTo('#interests', 'interests') },
+    { group: 'Navigate', label: 'Rust kernels and examples', sub: '/kernels/', keywords: 'code libraries API', run: () => location.assign('/kernels/') },
+    { group: 'Navigate', label: 'Gaussian transfer demo', sub: 'Bayesian', keywords: 'credibility weights', run: () => location.assign('/methods/gaussian-transfer/') },
+    { group: 'Navigate', label: 'Research and software', sub: '#interests', keywords: 'reserving quant bayesian', run: () => jumpTo('#interests', 'interests') },
     { group: 'Navigate', label: 'Credentials & Background', sub: '#about', keywords: 'fcas acas ut austin cas mentor', run: () => jumpTo('#about', 'about') },
     { group: 'Navigate', label: 'Contact', sub: '#contact', keywords: 'email linkedin github connect', run: () => jumpTo('#contact', 'contact') },
     { group: 'Simulator', label: 'Load high lognormal layer', sub: '$750k xs $250k · σ 1.55', keywords: 'heavy tail high severity excess preset lab 1m', requiresModel: true, run: () => runLabPreset(250_000, 1_000_000, 2, 'excess') },
     { group: 'Simulator', label: 'Load low lognormal layer', sub: '$200k xs $50k · σ 0.55', keywords: 'light tail low severity working layer preset lab', requiresModel: true, run: () => runLabPreset(50_000, 250_000, 0, 'working') },
     { group: 'Simulator', label: 'Cycle ILF, density and survival', sub: 'Chart view', keywords: 'pdf ilf chart survival view', requiresModel: true, run: () => toggleLabView() },
     { group: 'Actions', label: 'Copy Email Address', sub: 'robertdjurgens@gmail.com', keywords: 'mail clipboard contact', run: () => copyEmailFn() },
-    { group: 'Actions', label: 'Switch Light / Dark Theme', sub: 'Appearance', keywords: 'dark light mode theme', run: () => toggleThemeFn() },
+    { group: 'Actions', label: 'Switch Light / Dark Theme', sub: 'Appearance', keywords: 'dark light mode theme', run: () => byId('theme-toggle').click() },
     { group: 'Actions', label: 'Print / Save Executive Brief (PDF)', sub: 'Print', keywords: 'resume cv pdf print', run: () => setTimeout(() => window.print(), 120) },
     { group: 'External', label: 'Open LinkedIn Profile', sub: 'linkedin.com ↗', keywords: 'social profile', run: () => openExternal('https://www.linkedin.com/in/robert-jurgens-fcas-352017143/', 'linkedin') },
     { group: 'External', label: 'Open GitHub (@SinisterRob)', sub: 'github.com ↗', keywords: 'code repos rust', run: () => openExternal('https://github.com/SinisterRob', 'github') },
@@ -1100,6 +991,9 @@ function showModel(exports) {
     }
   }
 
+  const count = new Intl.NumberFormat('en-US', { maximumFractionDigits: 0 }).format;
+  const sparseCount = new Intl.NumberFormat('en-US', { maximumFractionDigits: 2 }).format;
+
   function updateMc(attach, limit, excess) {
     const key = `${model}:${body}:${tail}:${attach}:${limit}`;
     if (!simExcessCache.has(key)) {
@@ -1115,8 +1009,8 @@ function showModel(exports) {
     byId('sim-delta').textContent = sparse
       ? `Sparse sample · ${hits} ${hits === 1 ? 'hit' : 'hits'} (${expected.toFixed(2)} expected)`
       : comparison;
-    const hitCount = hits.toLocaleString('en-US');
-    const expectedCount = expected.toLocaleString('en-US', { maximumFractionDigits: expected < 30 ? 2 : 0 });
+    const hitCount = count(hits);
+    const expectedCount = expected < 30 ? sparseCount(expected) : count(expected);
     const diagnostic = sparse
       ? 'Relative error omitted below 30 observed or expected hits.'
       : `Sampling SE ≈ ${money(se)} per claim, including zero payments.`;
@@ -1130,7 +1024,7 @@ function showModel(exports) {
     const rows = TAILS.map((name,i) => [name, model === 'spliced' ? PARETO_ALPHAS[i] : TAIL_SIGMAS[i],
       ratio(activeLev(i,b)/activeLev(i,a)),money(activeExpectedLayer(i,a,b,1)),
       chance(activeExceedanceProb(i,a)),chance(activeExceedanceProb(i,b))]);
-    byId('curve-data').replaceChildren(dataTable(`Tail comparison · ${compactDollars(b - a)} above ${compactDollars(a)}`, ['Tail','Parameter','ILF','Per claim','Reach','Exhaust'],rows));
+    dataTable(byId('curve-data'), 0, `Tail comparison · ${compactDollars(b - a)} above ${compactDollars(a)}`, ['Tail','Parameter','ILF','Per claim','Reach','Exhaust'],rows);
   }
   byId('method-drawer').addEventListener('toggle',auditLayer);
 
@@ -1595,12 +1489,13 @@ function showModel(exports) {
   shell.dataset.ready = '';
 }
 
-initTheme();
+byId('theme-toggle').addEventListener('click', () => {
+  track('theme_toggle', { to: document.documentElement.dataset.theme });
+});
 initAnalytics();
 initCopyEmail();
-initNavInert();
 initScrollOrientation();
-initReveal();
+
 initMethodologyDrawer();
 initPrintButton();
 initCommandPalette();

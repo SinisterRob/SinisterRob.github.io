@@ -12,6 +12,7 @@
   <meta property="og:description" content="How much reserve uncertainty could emerge at the next annual valuation? Worked example using reserving-kernels.">
   <meta property="og:url" content="https://sinisterrob.github.io/methods/one-year-cdr/">
   <meta property="og:type" content="website">
+  <meta name="theme-color" content="#f7f4ee">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=Inter:wght@400;500;600&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;1,6..72,400&display=swap">
@@ -57,11 +58,12 @@
     })();
   </script>
 
-  <link rel="stylesheet" href="/style.css?v=20261218a">
+  <link rel="stylesheet" href="/base.css?v=1">
   <script defer src="https://cloud.umami.is/script.js" data-website-id="243f7a71-e9b3-4152-a72c-cc99fc4e9788" data-domains="sinisterrob.github.io" data-exclude-hash="true" data-performance="true" data-errors="true" data-environment="production" data-before-send="umamiBeforeSend"></script>
-  <link rel="stylesheet" href="/reference.css">
+  <script src="/theme.js" defer></script>
+  <link rel="stylesheet" href="/reference.css?v=2">
   <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "url": "https://sinisterrob.github.io/methods/one-year-cdr/", "name": "One-year claims development result in Rust", "description": "How much reserve uncertainty could emerge at the next annual valuation? Worked example using reserving-kernels.", "author": {"@type": "Person", "name": "Robert Jurgens", "url": "https://sinisterrob.github.io/"}}</script>
-  <script src="/reference.js" defer></script>
+  <script src="/reference.js?v=2" defer></script>
 </head>
 <body class="reference">
   <a class="skip-link" href="#main">Skip to content</a>
@@ -70,27 +72,39 @@
       <a class="brand" href="/" aria-label="Robert Jurgens, FCAS home"><span class="monogram">RJ</span>
         <span class="brand-text"><span class="brand-name">Robert Jurgens</span><span class="brand-cred">FCAS</span></span>
       </a>
-      <nav aria-label="Main"><a href="/#lab">Labs</a><a href="/kernels/">Kernels</a><button id="theme" hidden>Theme</button></nav>
+      <nav aria-label="Main"><a href="/#lab">Pricing</a><a href="/reserving/#lab">Reserving</a><a href="/kernels/">Kernels</a><button class="theme-toggle" id="theme-toggle" type="button" aria-pressed="false" aria-label="Switch color theme" title="Toggle light / dark theme">
+            <svg class="icon-sun" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
+              <circle cx="12" cy="12" r="4"/>
+              <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"/>
+            </svg>
+            <svg class="icon-moon" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
+              <path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/>
+            </svg>
+          </button></nav>
     </div>
   </header>
   <main id="main" class="wrap" tabindex="-1">
-<div class="crumb"><a href="/kernels/">All kernels</a> / <a href="/kernels/reserving/">Loss reserving</a></div>
-<h1>One-year claims development result</h1><p class="lead">How much reserve uncertainty could emerge at the next annual valuation?</p>
+<div class="crumb"><a href="/kernels/">Kernels</a> / <a href="/kernels/reserving/">Loss reserving</a></div>
+<h1>One-year claims development result</h1>
+<div class="question"><p class="lead">How much reserve uncertainty could emerge at the next annual valuation?</p><a href="#rust">Rust code ↓</a></div>
 <div class="columns"><article>
 
-<h2>Worked example</h2>
-<p>Use four synthetic rows of cumulative loss. Each step represents one year. The oldest row has four observations and the newest has one.</p>
+<h2>Calculation</h2>
+<p>Start with four accident years of cumulative losses. Each development period is one year. The oldest year has four observations and the most recent has one.</p>
 <div class="formula">CDR = opening ultimate − revised ultimate</div>
 <p>The Merz–Wüthrich calculation considers the next diagonal and the effect of refitting development factors. Compare its one-year standard error with the Mack error through ultimate on exactly the same triangle.</p>
-<h2>What to watch for</h2><p>The CDR itself can be positive or negative. The two numbers here are standard errors in loss units. A one-year quantile would require additional distributional assumptions.</p>
-<h2 id="rust">Run it in Rust</h2>
-<p>From an empty directory with Rust 1.97 or later, run these commands.</p>
-<pre><code>cargo new --bin one-year-cdr
+<p class="caution">I get a one-year standard error of 3.38 and an ultimate standard error of 3.41. Both are in loss units. To estimate a percentile, you also need a distributional assumption.</p>
+<h2 id="rust">Reproduce the result</h2>
+<p>Create a project with Rust 1.97 or later.</p>
+<div class="code-head"><span>Terminal</span>
+<button type="button" data-copy="commands" id="copy-commands" aria-live="polite" hidden>Copy</button></div>
+<pre tabindex="0" aria-label="Terminal"><code id="commands">cargo new --bin one-year-cdr
 cd one-year-cdr
 cargo add reserving-kernels@=0.7.4</code></pre>
-<p>Replace <code>src/main.rs</code> with this example.</p>
-<div class="code-head"><code>src/main.rs</code><button id="copy" hidden>Copy code</button></div>
-<pre class="source" tabindex="0" aria-label="Rust source"><code id="snippet">use reserving_kernels::prelude::*;
+<p>Replace <code>src/main.rs</code> with the following.</p>
+<div class="code-head"><span>src/main.rs</span>
+<button type="button" data-copy="snippet" id="copy" aria-live="polite" hidden>Copy</button></div>
+<pre tabindex="0" aria-label="src/main.rs"><code id="snippet">use reserving_kernels::prelude::*;
 
 fn main() -&gt; std::result::Result&lt;(), Box&lt;dyn std::error::Error&gt;&gt; {
     let t = triangle![
@@ -102,14 +116,14 @@ fn main() -&gt; std::result::Result&lt;(), Box&lt;dyn std::error::Error&gt;&gt; 
         t.mack()?.total_standard_error);
     Ok(())
 }</code></pre>
-<p>Run <code>cargo run --locked --quiet</code>. The default inputs give</p>
-<pre><code>One year 3.38 | Ultimate 3.41</code></pre>
-<h2>Further reading</h2><p><a href="https://github.com/SinisterRob/reserving-kernels/blob/main/docs/SOURCES.md">Merz–Wüthrich and Mack · Implementation references ↗</a></p>
+<p>Run <code>cargo run --locked --quiet</code>.</p>
+<pre class="result"><code>One year 3.38 | Ultimate 3.41</code></pre>
+<p class="source">Reference · <a href="https://github.com/SinisterRob/reserving-kernels/blob/main/docs/SOURCES.md">Merz–Wüthrich and Mack · Implementation references ↗</a></p>
 </article><aside>
-  <span class="eyebrow">Rust library</span><h2><a href="/kernels/reserving/">reserving-kernels</a></h2>
-  <p>Version 0.7.4</p><code>Triangle::merz_wuthrich</code>
-  <div class="resources"><a href="https://github.com/SinisterRob/reserving-kernels">GitHub ↗</a><a href="https://crates.io/crates/reserving-kernels">crates.io ↗</a><a href="https://docs.rs/reserving-kernels/0.7.4/">API docs ↗</a><a href="/reserving/#lab">Reserving lab →</a></div>
-  <a href="#rust">Jump to code ↓</a>
+  <span class="eyebrow">Rust library · v0.7.4</span>
+  <h2><a href="/kernels/reserving/">reserving-kernels</a></h2><code>Triangle::merz_wuthrich</code>
+  <div class="resources"><a href="https://docs.rs/reserving-kernels/0.7.4/">API docs</a><a href="https://github.com/SinisterRob/reserving-kernels">GitHub</a><a href="https://crates.io/crates/reserving-kernels">crates.io</a><a href="/reserving/#lab">Reserving lab</a></div>
+<h2>Related examples</h2><a href="/methods/mack-chain-ladder/">Mack chain ladder</a>
 </aside></div>
   </main>
   <footer class="wrap"><a href="/">Robert Jurgens, FCAS</a><a href="/kernels/catalog.json">Method catalog (JSON)</a><a href="https://github.com/SinisterRob/">GitHub ↗</a></footer>

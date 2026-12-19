@@ -87,6 +87,8 @@ export function selectLab(index, focus = true) {
     tab.tabIndex = i === index ? 0 : -1;
     panels[i].hidden = i !== index;
   });
+  document.getElementById('pricing-intro').hidden = index !== 0;
+  document.getElementById('reserving-intro').hidden = index !== 1;
   document.title = titles[index];
   if (focus) tabs[index].focus({ preventScroll: true });
   clearFeedback();
@@ -177,31 +179,37 @@ window.addEventListener('beforeprint', () => {
   });
 });
 
-export function dataTable(title, columns, rows) {
-  const region = document.createElement('div');
-  region.className = 'audit-table';
-  region.tabIndex = 0;
-  region.setAttribute('role', 'region');
-  region.setAttribute('aria-label', title);
-  const table = document.createElement('table');
-  table.createCaption().textContent = title;
-  const head = table.createTHead().insertRow();
-  columns.forEach((value) => {
-    const th = document.createElement('th');
-    th.scope = 'col';
-    th.textContent = value;
-    head.append(th);
-  });
-  const body = table.createTBody();
-  rows.forEach((values) => {
-    const tr = body.insertRow();
+// Keep the scroll container and cells alive as the selection changes.
+export function dataTable(parent, index, title, columns, rows) {
+  let region = parent.children[index];
+  if (!region) {
+    region = document.createElement('div');
+    region.className = 'audit-table';
+    region.tabIndex = 0;
+    region.setAttribute('role', 'region');
+    region.append(document.createElement('table'));
+    parent.append(region);
+  }
+  const table = region.firstElementChild;
+  if (region.getAttribute('aria-label') !== title) {
+    region.setAttribute('aria-label', title);
+    table.createCaption().textContent = title;
+  }
+  function fill(tr, values, header) {
+    while (tr.cells.length > values.length) tr.deleteCell(-1);
     values.forEach((value, i) => {
-      const cell = document.createElement(i ? 'td' : 'th');
-      if (!i) cell.scope = 'row';
-      cell.textContent = value;
-      tr.append(cell);
+      let cell = tr.cells[i];
+      if (!cell) {
+        cell = document.createElement(header || !i ? 'th' : 'td');
+        if (header || !i) cell.scope = header ? 'col' : 'row';
+        tr.append(cell);
+      }
+      if (cell.textContent !== value) cell.textContent = value;
     });
-  });
-  region.append(table);
-  return region;
+  }
+  const head = table.createTHead();
+  fill(head.rows[0] || head.insertRow(), columns, true);
+  const body = table.tBodies[0] || table.createTBody();
+  while (body.rows.length > rows.length) body.deleteRow(-1);
+  rows.forEach((values, i) => fill(body.rows[i] || body.insertRow(), values, false));
 }

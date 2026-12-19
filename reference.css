@@ -1,7 +1,7 @@
 .reference {
-  --gutter: clamp(1.25rem, 4vw, 3.5rem);
-  --big: clamp(2.35rem, 5vw, 4.3rem);
-  --medium: clamp(1.6rem, 2.6vw, 2.25rem);
+  --gutter: clamp(1.25rem, 3.25vw, 2.7rem);
+  --big: clamp(2.2rem, 4.4vw, 3.7rem);
+  --medium: clamp(1.5rem, 2.2vw, 1.95rem);
   --small: .875rem;
   --radius: .6rem;
   --rule: 1px solid var(--line);
@@ -18,10 +18,10 @@
 }
 .reference nav { justify-content: end; }
 .reference nav a { text-decoration: none; }
-.reference main a, .reference footer a, .reference button { color: var(--accent); font-weight: 500; }
+.reference main a, .reference footer a, .reference main button { color: var(--accent); font-weight: 500; }
 .reference a:hover { color: var(--accent-hover); text-decoration: underline; }
 .reference :focus-visible { outline: 3px solid var(--layer-primary); outline-offset: .2rem; }
-.reference button {
+.reference main button {
   border: 1px solid var(--line-strong);
   border-radius: var(--radius);
   background: var(--bg-elevated);
@@ -29,14 +29,14 @@
   cursor: pointer;
   font-size: var(--small);
 }
-.reference button:hover { background: var(--accent-soft); }
+.reference main button:hover { background: var(--accent-soft); }
 .reference button:disabled { cursor: default; color: var(--muted); }
 .reference h1, .reference h2 { font-family: var(--serif); line-height: 1.08; font-weight: 500; }
-.reference h1 { font-size: var(--big); letter-spacing: -.04em; max-width: 25ch; }
+.reference h1 { font-size: var(--big); letter-spacing: -.04em; max-width: 31ch; }
 .reference h2 { font-size: var(--medium); letter-spacing: -.025em; }
 .reference h2 a { text-decoration: none; }
 .reference main p { max-width: 65ch; color: var(--text-secondary); }
-.reference .lead { max-width: 60ch; font-size: clamp(1.05rem, 2vw, 1.25rem); margin-top: 1rem; }
+.reference .lead { max-width: 60ch; font-size: clamp(1.05rem, 1.6vw, 1.17rem); margin-top: 1rem; }
 .reference .eyebrow, .reference .crumb, .reference code, .reference output {
   font: var(--small)/1.55 var(--mono);
 }
@@ -44,10 +44,10 @@
 .reference .eyebrow { color: var(--accent); text-transform: uppercase; font-size: .76rem; letter-spacing: .08em; }
 .reference .resources { margin-block: 1rem; }
 .reference .resources a, .reference nav a, .reference footer a { padding-block: .25rem; }
-.intro, .entry, .columns, .demo-body { display: grid; gap: var(--gutter); align-items: start; }
-.intro { grid-template-columns: 1.4fr 1fr; align-items: center; padding-bottom: var(--gutter); }
+.intro, .entry, .directory-head, .columns, .demo-body { display: grid; gap: var(--gutter); align-items: start; }
+.intro { grid-template-columns: 1.45fr 1fr; align-items: center; padding-bottom: var(--gutter); }
 .intro > *, .entry > *, .columns > *, .demo-body > * { min-width: 0; }
-.reference .feature, .columns aside, .demo {
+.reference .feature, .demo {
   background: var(--bg-elevated);
   border: var(--rule);
   border-radius: var(--radius);
@@ -57,45 +57,60 @@
 .reference .feature:hover { border-color: var(--accent); }
 .feature h2 { color: var(--text); }
 .feature strong { display: block; margin-top: 1.2rem; font-size: var(--small); }
-.entry { grid-template-columns: 1fr 1.45fr; border-top: var(--rule); padding-block: var(--gutter); }
-.entry p, .columns h2 + p { margin-top: .7rem; }
-.entry code { display: inline-block; max-width: 100%; margin-top: .45rem; color: var(--muted); }
-.reference .row {
-  padding: 1.05rem 0;
-  border-bottom: var(--rule);
+.question { display: flex; align-items: baseline; justify-content: space-between; gap: .55rem; flex-wrap: wrap; }
+.question a, .source { font-size: var(--small); }
+.directory-head, .entry { grid-template-columns: minmax(0, 2fr) minmax(0, 3fr); }
+.directory-head, .package { font: .82rem/1.6 var(--mono); color: var(--muted); }
+.directory-head { padding-bottom: .6rem; border-bottom: 1px solid var(--line-strong); }
+.entry { padding-block: 1.25rem; }
+.entry + .entry { border-top: var(--rule); }
+.entry h2 { margin-bottom: .35rem; }
+.entry h2 a::after { content: ' →'; font: 1.2rem var(--sans); }
+.rows a {
+  padding: .65rem 0;
   display: flex;
   justify-content: space-between;
-  gap: 1rem;
+  gap: .75rem;
   text-decoration: none;
-  font-size: 1.12rem;
 }
-.row:first-child { padding-top: 0; }
-.row:last-child { border-bottom: none; }
-.row small { display: block; color: var(--text-secondary); font-size: var(--small); font-weight: 400; margin-top: .3rem; }
-.row:hover span:first-child { text-decoration: underline; }
-
+.reference .rows a { color: var(--text); }
+.rows a:hover span { color: var(--accent); }
+.rows a::after { content: '→'; color: var(--accent); }
+.rows a + a { border-top: 1px dotted var(--line-strong); }
+.rows a:first-child { padding-top: 0; }
+.rows a:last-child { padding-bottom: 0; }
+.rows small { display: block; color: var(--muted); font-weight: 400; margin-top: .25rem; font-size: .92rem; }
 .columns {
-  grid-template-columns: minmax(0, var(--reading)) minmax(16rem, 1fr);
+  grid-template-columns: minmax(0, var(--reading)) minmax(17rem, 1fr);
   border-top: var(--rule);
-  padding-top: 2rem;
-  margin-top: 1.8rem;
+  padding-top: 1.65rem;
+  margin-top: 1.45rem;
 }
-.columns aside h2 { font-size: 1.6rem; }
-.columns aside code { white-space: pre-wrap; }
-.columns aside > code { display: block; margin-top: .7rem; }
-.columns :is(article, div) > * + h2 { margin-top: 2rem; }
-.columns .rows { margin-top: 1rem; }
+.columns aside { border-left: var(--rule); padding-left: 1.5rem; }
+.columns aside h2 { font-size: 1.55rem; }
+.columns aside > code { display: inline-block; max-width: 100%; margin-top: .6rem; }
+.columns aside > a { display: block; font-size: var(--small); padding-top: .65rem; }
+.columns article > * + h2 { margin-top: 1.8rem; }
+.columns h2 + p, .columns .rows { margin-top: .8rem; }
+.caution { margin-top: 1rem; padding-left: 1rem; border-left: 2px solid var(--accent); }
 .formula, .reference pre, .code-head {
   background: var(--bg-subtle);
   border-radius: var(--radius);
-  padding: 1rem;
+  padding: .85rem 1rem;
   margin: 1rem 0;
 }
-.formula { font: 500 clamp(1rem, 2vw, 1.3rem)/1.55 var(--mono); color: var(--layer-primary); }
-.reference pre code, .code-head code { padding: 0; border: none; }
-.reference pre { overflow: auto; line-height: 1.45; white-space: pre-wrap; }
-.reference pre.source { white-space: pre; margin-top: 0; border-radius: 0 0 var(--radius) var(--radius); }
-.code-head { border-radius: var(--radius) var(--radius) 0 0; margin-bottom: 0; border-bottom: 1px solid var(--line-strong); }
+.formula { font: 500 clamp(1rem, 2vw, 1.2rem)/1.55 var(--mono); color: var(--layer-primary); }
+.reference pre code { padding: 0; border: none; background: none; }
+.reference pre { overflow: auto; line-height: 1.5; white-space: pre-wrap; }
+.reference .code-head + pre { margin-top: 0; border-radius: 0 0 var(--radius) var(--radius); }
+.code-head {
+  border-radius: var(--radius) var(--radius) 0 0;
+  margin-bottom: 0;
+  border-bottom: var(--rule);
+  padding-block: .45rem;
+  color: var(--muted);
+}
+.reference .result { background: var(--layer-primary-soft); }
 .code-head, .demo-head, .labels { justify-content: space-between; }
 .demo-head { margin-bottom: .8rem; }
 .demo-body { grid-template-columns: 1fr 1fr; align-items: center; margin-block: 1.3rem; gap: 1.8rem; }
@@ -112,10 +127,13 @@
 .reference #status, .estimate #spread { font-size: var(--small); color: var(--muted); }
 .reference footer { border-top: var(--rule); padding-block: 1.5rem; }
 @media (max-width: 52rem) {
+  .directory-head { display: none; }
+  .entry { gap: .8rem; border-top: var(--rule); }
+  .columns aside { border-left: none; border-top: var(--rule); padding: 1.25rem 0 0; }
   .intro, .entry, .columns { grid-template-columns: minmax(0, 1fr); }
   .reference .wrap { width: min(100% - 2rem, var(--reading)); }
   .reference .header-inner { gap: .6rem; }
-  .reference nav { gap: .85rem; }
+  .reference nav { gap: clamp(.5rem, 3vw, .85rem); }
 }
 @media (max-width: 36rem) {
   .reference .brand-text { display: none; }
@@ -124,7 +142,7 @@
   .reference .labels { font-size: .8rem; }
 }
 @media print {
-  .reference .site-header, .reference button { display: none; }
+  .reference .site-header, .reference main button { display: none; }
   .reference .columns { display: block; }
-  .reference pre.source { white-space: pre-wrap; }
+  .code-head + pre { break-inside: avoid; }
 }

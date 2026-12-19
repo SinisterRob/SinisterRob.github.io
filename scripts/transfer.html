@@ -1,11 +1,11 @@
 <section class="demo" aria-labelledby="demo-heading">
   <div class="demo-head"><h2 id="demo-heading">Weight of evidence</h2><button type="button" id="reset" disabled>Reset</button></div>
-  <p>Historical estimate <strong>100</strong> (SD 5) · New estimate <strong>140</strong></p>
+  <p>The historical standard deviation is fixed at 5.</p>
   <div class="demo-body">
     <div>
-      <label for="shift">Population shift SD <output id="shift-value" for="shift">10</output></label>
+      <label for="shift">SD of the shift <output id="shift-value" for="shift">10</output></label>
       <input id="shift" type="range" min="0" max="50" value="10" disabled>
-      <label for="target">New estimate SD <output id="target-value" for="target">20</output></label>
+      <label for="target">SD of the new estimate <output id="target-value" for="target">20</output></label>
       <input id="target" type="range" min="1" max="50" value="20" disabled>
     </div>
     <div class="estimate" aria-live="polite" aria-atomic="true">
@@ -18,4 +18,4 @@
   </div>
   <p id="status">Default calculation shown. Enable JavaScript and WebAssembly to adjust the estimates.</p>
 </section>
-<script defer src="/transfer.js"></script>
+<script defer src="/transfer.js?v=2"></script>

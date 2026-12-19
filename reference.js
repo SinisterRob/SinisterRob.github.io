@@ -1,25 +1,19 @@
-const theme = document.querySelector("#theme");
-const label = () => {
-  theme.textContent = document.documentElement.dataset.theme === "dark" ? "Light" : "Dark";
-};
-theme.hidden = false;
-label();
-theme.addEventListener("click", () => {
-  const next = document.documentElement.dataset.theme === "dark" ? "light" : "dark";
-  document.documentElement.dataset.theme = next;
-  label();
-  try { localStorage.setItem("rj-theme", next); } catch {}
-});
-const copyButton = document.querySelector("#copy");
-if (copyButton && navigator.clipboard) {
-  copyButton.hidden = false;
-  copyButton.addEventListener("click", async () => {
-    try {
-      await navigator.clipboard.writeText(document.querySelector("#snippet").textContent);
-      copyButton.textContent = "Copied";
-      setTimeout(() => { copyButton.textContent = "Copy code"; }, 1800);
-    } catch {
-      copyButton.textContent = "Select text to copy";
-    }
-  });
+if (navigator.clipboard) {
+  for (const button of document.querySelectorAll('[data-copy]')) {
+    const code = document.getElementById(button.dataset.copy);
+    button.hidden = false;
+    button.setAttribute('aria-label', 'Copy ' + button.previousElementSibling.textContent);
+    let timer;
+    button.addEventListener('click', async () => {
+      clearTimeout(timer);
+      try {
+        await navigator.clipboard.writeText(code.textContent);
+        button.textContent = 'Copied';
+      } catch {
+        window.getSelection().selectAllChildren(code);
+        button.textContent = 'Text selected';
+      }
+      timer = setTimeout(() => { button.textContent = 'Copy'; }, 1800);
+    });
+  }
 }

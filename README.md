@@ -90,7 +90,8 @@ The Gaussian demo loads a standalone WebAssembly build of the published Bayesian
 | `excess_layers.wasm` | Size-optimized (`-C opt-level=z`, LTO, stripped) WASM build of `src/excess_layers.rs` |
 | `reserving_kernels.wasm` | Pre-built C-ABI `wasm32` module from [`reserving-kernels`](https://github.com/SinisterRob/reserving-kernels) |
 | [`index.html`](index.html), [`reserving/index.html`](reserving/index.html) | Static portfolio and dual-simulator entry points (root for ILF lab, `/reserving/` for Mack lab) |
-| [`style.css`](style.css) | Editorial light/dark design system, responsive 1440/1024/375 layouts, and 2-page print stylesheet |
+| [`base.css`](base.css), [`theme.js`](theme.js) | Shared colors, type, navigation and theme selection |
+| [`style.css`](style.css), [`reference.css`](reference.css) | Responsive calculator and technical reference layouts, including print rules |
 | [`excess-layers.js`](excess-layers.js), [`reserving-lab.js`](reserving-lab.js) | Vanilla JS WebAssembly bridges, interactive SVG chart scrubbing, and result tables |
 | [`labs.js`](labs.js) | Keyboard tabs, scenario URLs, glossary dialogs, mobile navigation and table markup |
 | [`og-image.svg`](og-image.svg), [`og-image.png`](og-image.png) | Vector source and `1200×630` Open Graph preview, with [separate artwork for reserving](reserving/og-image.svg) |

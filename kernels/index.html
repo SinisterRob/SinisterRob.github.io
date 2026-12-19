@@ -4,14 +4,15 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Actuarial and Bayesian libraries in Rust | Robert Jurgens, FCAS</title>
-  <meta name="description" content="Explore four Rust libraries for insurance pricing, loss reserving, portfolio risk and Bayesian inference with tested examples and interactive models.">
+  <meta name="description" content="Rust libraries and worked examples for insurance pricing, loss reserving, portfolio risk and Bayesian inference.">
   <link rel="canonical" href="https://sinisterrob.github.io/kernels/">
   <link rel="icon" href="/favicon.svg">
   <link rel="alternate" type="application/json" href="/kernels/catalog.json" title="Rust methods and examples">
   <meta property="og:title" content="Actuarial and Bayesian libraries in Rust | Robert Jurgens, FCAS">
-  <meta property="og:description" content="Explore four Rust libraries for insurance pricing, loss reserving, portfolio risk and Bayesian inference with tested examples and interactive models.">
+  <meta property="og:description" content="Rust libraries and worked examples for insurance pricing, loss reserving, portfolio risk and Bayesian inference.">
   <meta property="og:url" content="https://sinisterrob.github.io/kernels/">
   <meta property="og:type" content="website">
+  <meta name="theme-color" content="#f7f4ee">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=Inter:wght@400;500;600&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;1,6..72,400&display=swap">
@@ -57,11 +58,12 @@
     })();
   </script>
 
-  <link rel="stylesheet" href="/style.css?v=20261218a">
+  <link rel="stylesheet" href="/base.css?v=1">
   <script defer src="https://cloud.umami.is/script.js" data-website-id="243f7a71-e9b3-4152-a72c-cc99fc4e9788" data-domains="sinisterrob.github.io" data-exclude-hash="true" data-performance="true" data-errors="true" data-environment="production" data-before-send="umamiBeforeSend"></script>
-  <link rel="stylesheet" href="/reference.css">
-  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "CollectionPage", "url": "https://sinisterrob.github.io/kernels/", "name": "Actuarial and Bayesian libraries in Rust", "description": "Explore four Rust libraries for insurance pricing, loss reserving, portfolio risk and Bayesian inference with tested examples and interactive models.", "author": {"@type": "Person", "name": "Robert Jurgens", "url": "https://sinisterrob.github.io/"}}</script>
-  <script src="/reference.js" defer></script>
+  <script src="/theme.js" defer></script>
+  <link rel="stylesheet" href="/reference.css?v=2">
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "CollectionPage", "url": "https://sinisterrob.github.io/kernels/", "name": "Actuarial and Bayesian libraries in Rust", "description": "Rust libraries and worked examples for insurance pricing, loss reserving, portfolio risk and Bayesian inference.", "author": {"@type": "Person", "name": "Robert Jurgens", "url": "https://sinisterrob.github.io/"}}</script>
+  <script src="/reference.js?v=2" defer></script>
 </head>
 <body class="reference">
   <a class="skip-link" href="#main">Skip to content</a>
@@ -70,47 +72,56 @@
       <a class="brand" href="/" aria-label="Robert Jurgens, FCAS home"><span class="monogram">RJ</span>
         <span class="brand-text"><span class="brand-name">Robert Jurgens</span><span class="brand-cred">FCAS</span></span>
       </a>
-      <nav aria-label="Main"><a href="/#lab">Labs</a><a href="/kernels/">Kernels</a><button id="theme" hidden>Theme</button></nav>
+      <nav aria-label="Main"><a href="/#lab">Pricing</a><a href="/reserving/#lab">Reserving</a><a href="/kernels/">Kernels</a><button class="theme-toggle" id="theme-toggle" type="button" aria-pressed="false" aria-label="Switch color theme" title="Toggle light / dark theme">
+            <svg class="icon-sun" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
+              <circle cx="12" cy="12" r="4"/>
+              <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"/>
+            </svg>
+            <svg class="icon-moon" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
+              <path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/>
+            </svg>
+          </button></nav>
     </div>
   </header>
   <main id="main" class="wrap" tabindex="-1">
 <div class="intro"><div>
-  <p class="eyebrow">Open-source software / Rust</p>
+  <p class="eyebrow">Open source / Rust</p>
   <h1>Actuarial and Bayesian kernels</h1>
-  <p class="lead">Pick a calculation to see the assumptions, run the Rust example and check the answer.</p>
-  <div class="resources"><a href="/kernels/catalog.json">View the method catalog (JSON) →</a></div>
+  <p class="lead">Each example includes the assumptions, Rust code and the result I get.</p>
 </div>
 <a class="feature" href="/methods/gaussian-transfer/">
-  <span class="eyebrow">Interactive / WebAssembly</span>
-  <h2>How much should you borrow from history?</h2>
+  <span class="eyebrow">Bayesian transfer</span>
+  <h2>How much weight would you give the new experience?</h2>
   <div class="weights" aria-hidden="true"><span></span></div>
   <div class="labels"><span>Historical 76.2%</span><span>New 23.8%</span></div>
-  <strong>Try Gaussian transfer →</strong>
+  <strong>Change the assumptions →</strong>
 </a></div>
+<div class="directory-head"><span>Rust library</span><span>Worked examples</span></div>
 <section class="entry">
-  <div><span class="eyebrow">01 / v0.7.4</span>
-    <h2><a href="/kernels/reserving/">Loss reserving →</a></h2>
-    <code>reserving-kernels</code><p>Estimate unpaid claims from loss triangles and measure uncertainty over one year or through ultimate development.</p>
+  <div><h2><a href="/kernels/reserving/">Loss reserving</a></h2>
+    <span class="package">reserving-kernels · v0.7.4</span>
   </div>
-  <div class="rows"><a class="row" href="/methods/mack-chain-ladder/"><span>Mack chain ladder<small>How much development remains in the RAA triangle, and how uncertain is that estimate?</small></span><span aria-hidden="true">→</span></a><a class="row" href="/methods/one-year-cdr/"><span>One-year claims development result<small>How much reserve uncertainty could emerge at the next annual valuation?</small></span><span aria-hidden="true">→</span></a></div>
+  <div class="rows"><a href="/methods/mack-chain-ladder/"><span>Mack chain ladder</span></a>
+<a href="/methods/one-year-cdr/"><span>One-year claims development result</span></a></div>
 </section><section class="entry">
-  <div><span class="eyebrow">02 / v0.4.3</span>
-    <h2><a href="/kernels/pricing/">Insurance pricing →</a></h2>
-    <code>pricing-kernels</code><p>Estimate the cost of raising a policy limit or covering a specific layer of loss.</p>
+  <div><h2><a href="/kernels/pricing/">Insurance pricing</a></h2>
+    <span class="package">pricing-kernels · v0.4.3</span>
   </div>
-  <div class="rows"><a class="row" href="/methods/increased-limits-factors/"><span>Increased limits factors<small>How much does expected loss increase when a policy limit rises from $500,000 to $1 million?</small></span><span aria-hidden="true">→</span></a><a class="row" href="/methods/excess-layer/"><span>Expected loss in an excess layer<small>What is the expected payment per ground-up claim for a $4 million layer attaching at $1 million?</small></span><span aria-hidden="true">→</span></a></div>
+  <div class="rows"><a href="/methods/increased-limits-factors/"><span>Increased limits factors</span></a>
+<a href="/methods/excess-layer/"><span>Expected loss in an excess layer</span></a></div>
 </section><section class="entry">
-  <div><span class="eyebrow">03 / v0.2.0</span>
-    <h2><a href="/kernels/bayesian-transfer/">Bayesian transfer learning →</a></h2>
-    <code>bayesian-transfer-kernels</code><p>Borrow historical evidence, update a rate across observation models or estimate a changing signal.</p>
+  <div><h2><a href="/kernels/bayesian-transfer/">Bayesian transfer learning</a></h2>
+    <span class="package">bayesian-transfer-kernels · v0.2.0</span>
   </div>
-  <div class="rows"><a class="row" href="/methods/gaussian-transfer/"><span>Gaussian transfer learning<small>How much weight should a new estimate get when its population differs from the historical one?</small></span><span aria-hidden="true">→</span></a><a class="row" href="/methods/poisson-waiting-times/"><span>Poisson counts and waiting times<small>Can event counts and waiting times update the same unknown rate?</small></span><span aria-hidden="true">→</span></a><a class="row" href="/methods/normalized-power-prior/"><span>Normalized power priors<small>How does a conflicting observation change the weight assigned to historical data?</small></span><span aria-hidden="true">→</span></a><a class="row" href="/methods/kalman-smoothing/"><span>Kalman filtering and smoothing<small>How does a later observation change the estimate for a missing reading?</small></span><span aria-hidden="true">→</span></a></div>
+  <div class="rows"><a href="/methods/gaussian-transfer/"><span>Gaussian transfer learning</span></a>
+<a href="/methods/poisson-waiting-times/"><span>Poisson counts and waiting times</span></a>
+<a href="/methods/normalized-power-prior/"><span>Normalized power priors</span></a>
+<a href="/methods/kalman-smoothing/"><span>Kalman filtering and smoothing</span></a></div>
 </section><section class="entry">
-  <div><span class="eyebrow">04 / v0.2.6</span>
-    <h2><a href="/kernels/actuarial-core/">Portfolio risk →</a></h2>
-    <code>actuarial-core</code><p>Allocate tail risk to business lines and build numerical models with shared actuarial routines.</p>
+  <div><h2><a href="/kernels/actuarial-core/">Portfolio risk</a></h2>
+    <span class="package">actuarial-core · v0.2.6</span>
   </div>
-  <div class="rows"><a class="row" href="/methods/euler-tvar/"><span>Euler allocation of tail value at risk<small>Which business lines contribute to the worst quarter of portfolio losses?</small></span><span aria-hidden="true">→</span></a></div>
+  <div class="rows"><a href="/methods/euler-tvar/"><span>Euler allocation of tail value at risk</span></a></div>
 </section>
   </main>
   <footer class="wrap"><a href="/">Robert Jurgens, FCAS</a><a href="/kernels/catalog.json">Method catalog (JSON)</a><a href="https://github.com/SinisterRob/">GitHub ↗</a></footer>

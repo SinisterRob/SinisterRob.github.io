@@ -1,15 +1,10 @@
 #!/usr/bin/env python3
-"""Generate reserving/index.html from index.html with Reserving-specific SEO metadata.
-
-Keeps visual layout 100% identical to index.html while giving the Loss Reserving
-& Mack Variability Simulator its own indexable URL, canonical, title, description,
-default panel, and JSON-LD mainEntity.
-"""
-
+"""Set the reserving URL, metadata, introduction and selected lab for static readers."""
 from __future__ import annotations
 
 import argparse
 from pathlib import Path
+import json
 import re
 import sys
 
@@ -29,87 +24,28 @@ RES_URL = "https://sinisterrob.github.io/reserving/"
 def build_reserving_html(src_html: str) -> str:
     html = src_html
 
-    # 1. Head title, description, canonical, Open Graph, Twitter tags
-    html, n = re.subn(r"<title>[^<]*</title>", f"<title>{RES_TITLE}</title>", html, count=1)
-    assert n == 1, "Failed to replace <title>"
+    # Keep the three sets of social and search metadata in sync.
+    html = re.sub(r'<title>.*?</title>', f'<title>{RES_TITLE}</title>', html, count=1)
+    for field, value in {
+        'description': RES_DESC, 'og:description': RES_DESC, 'twitter:description': RES_DESC,
+        'og:title': RES_TITLE, 'twitter:title': RES_TITLE, 'og:url': RES_URL, 'canonical': RES_URL,
+    }.items():
+        pattern = rf'((?:name|property|rel)="{field}" (?:content|href)=")[^"]*"'
+        html, count = re.subn(pattern, rf'\g<1>{value}"', html)
+        assert count == 1, field
 
-    html, n = re.subn(
-        r'<meta name="description" content="[^"]*">',
-        f'<meta name="description" content="{RES_DESC}">',
-        html,
-        count=1,
-    )
-    assert n == 1, "Failed to replace meta description"
+    start = html.index('>', html.index('<script type="application/ld+json"')) + 1
+    end = html.index('</script>', start)
+    document = json.loads(html[start:end])
+    page = next(node for node in document['@graph'] if node['@type'] == 'WebPage')
+    page.update({'@id': RES_URL + '#webpage', 'url': RES_URL, 'name': RES_TITLE_PLAIN,
+                 'mainEntity': {'@id': 'https://sinisterrob.github.io/#reserving-lab'}})
+    markup = json.dumps(document, ensure_ascii=False, indent=2)
+    html = html[:start] + '\n  ' + markup.replace('\n', '\n  ') + '\n  ' + html[end:]
 
-    html, n = re.subn(
-        r'<link rel="canonical" href="[^"]*">',
-        f'<link rel="canonical" href="{RES_URL}">',
-        html,
-        count=1,
-    )
-    assert n == 1, "Failed to replace canonical"
-
-    html, n = re.subn(
-        r'<meta property="og:url" content="[^"]*">',
-        f'<meta property="og:url" content="{RES_URL}">',
-        html,
-        count=1,
-    )
-    assert n == 1, "Failed to replace og:url"
-
-    html, n = re.subn(
-        r'<meta property="og:title" content="[^"]*">',
-        f'<meta property="og:title" content="{RES_TITLE}">',
-        html,
-        count=1,
-    )
-    assert n == 1, "Failed to replace og:title"
-
-    html, n = re.subn(
-        r'<meta property="og:description" content="[^"]*">',
-        f'<meta property="og:description" content="{RES_DESC}">',
-        html,
-        count=1,
-    )
-    assert n == 1, "Failed to replace og:description"
-
-    html, n = re.subn(
-        r'<meta name="twitter:title" content="[^"]*">',
-        f'<meta name="twitter:title" content="{RES_TITLE}">',
-        html,
-        count=1,
-    )
-    assert n == 1, "Failed to replace twitter:title"
-
-    html, n = re.subn(
-        r'<meta name="twitter:description" content="[^"]*">',
-        f'<meta name="twitter:description" content="{RES_DESC}">',
-        html,
-        count=1,
-    )
-    assert n == 1, "Failed to replace twitter:description"
-
-    # 2. Tailor WebPage JSON-LD node to /reserving/
-    html = html.replace(
-        '"@id": "https://sinisterrob.github.io/#webpage",\n        "url": "https://sinisterrob.github.io/",',
-        f'"@id": "{RES_URL}#webpage",\n        "url": "{RES_URL}",',
-        1,
-    )
-    html = re.sub(
-        r'("@id": "https://sinisterrob\.github\.io/reserving/#webpage",\s*"url": "[^"]+",\s*"name": ")[^"]+(")',
-        rf'\1{RES_TITLE_PLAIN}\2',
-        html,
-        count=1,
-    )
-    html = re.sub(
-        r'"mainEntity": \[\s*\{ "@id": "https://sinisterrob\.github\.io/#ilf-lab" \},\s*\{ "@id": "https://sinisterrob\.github\.io/#reserving-lab" \}\s*\]',
-        '"mainEntity": { "@id": "https://sinisterrob.github.io/#reserving-lab" }',
-        html,
-        count=1,
-    )
-
-    # Select the correct baseline even without JS. Keep a single author heading.
     for before, after in [
+        ('id="pricing-intro"', 'id="pricing-intro" hidden'),
+        ('id="reserving-intro" hidden', 'id="reserving-intro"'),
         ('id="slide-ilf" role=', 'id="slide-ilf" hidden role='),
         ('id="slide-reserving" hidden role=', 'id="slide-reserving" role='),
         ('id="tab-ilf" aria-selected="true"', 'id="tab-ilf" tabindex="-1" aria-selected="false"'),
@@ -124,32 +60,13 @@ def build_reserving_html(src_html: str) -> str:
     return html
 
 
-def main() -> int:
-    parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument(
-        "--check",
-        action="store_true",
-        help="Verify reserving/index.html is up to date without modifying it",
-    )
-    args = parser.parse_args()
-
-    expected = build_reserving_html(SRC.read_text(encoding="utf-8"))
-
-    if args.check:
-        if not DEST.exists():
-            print("reserving/index.html is missing; run scripts/generate-reserving-page.py", file=sys.stderr)
-            return 1
-        actual = DEST.read_text(encoding="utf-8")
-        if actual != expected:
-            print("reserving/index.html is out of sync with index.html; run scripts/generate-reserving-page.py", file=sys.stderr)
-            return 1
-        return 0
-
-    DEST.parent.mkdir(parents=True, exist_ok=True)
-    DEST.write_text(expected, encoding="utf-8")
-    print(f"Generated {DEST.relative_to(ROOT)} ({len(expected)} bytes)")
-    return 0
-
-
 if __name__ == "__main__":
-    raise SystemExit(main())
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--check", action="store_true")
+    expected = build_reserving_html(SRC.read_text())
+    if parser.parse_args().check:
+        if not DEST.exists() or DEST.read_text() != expected:
+            sys.exit("Run python3 scripts/generate-reserving-page.py to refresh reserving/index.html")
+    else:
+        DEST.parent.mkdir(exist_ok=True)
+        DEST.write_text(expected)

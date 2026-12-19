@@ -4,14 +4,15 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Gaussian transfer learning in Rust | Robert Jurgens, FCAS</title>
-  <meta name="description" content="How much weight should a new estimate get when its population differs from the historical one? Worked example using bayesian-transfer-kernels.">
+  <meta name="description" content="The historical estimate is 100. The new estimate is 140. How much weight should each get? Worked example using bayesian-transfer-kernels.">
   <link rel="canonical" href="https://sinisterrob.github.io/methods/gaussian-transfer/">
   <link rel="icon" href="/favicon.svg">
   <link rel="alternate" type="application/json" href="/kernels/catalog.json" title="Rust methods and examples">
   <meta property="og:title" content="Gaussian transfer learning in Rust | Robert Jurgens, FCAS">
-  <meta property="og:description" content="How much weight should a new estimate get when its population differs from the historical one? Worked example using bayesian-transfer-kernels.">
+  <meta property="og:description" content="The historical estimate is 100. The new estimate is 140. How much weight should each get? Worked example using bayesian-transfer-kernels.">
   <meta property="og:url" content="https://sinisterrob.github.io/methods/gaussian-transfer/">
   <meta property="og:type" content="website">
+  <meta name="theme-color" content="#f7f4ee">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=Inter:wght@400;500;600&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;1,6..72,400&display=swap">
@@ -57,11 +58,12 @@
     })();
   </script>
 
-  <link rel="stylesheet" href="/style.css?v=20261218a">
+  <link rel="stylesheet" href="/base.css?v=1">
   <script defer src="https://cloud.umami.is/script.js" data-website-id="243f7a71-e9b3-4152-a72c-cc99fc4e9788" data-domains="sinisterrob.github.io" data-exclude-hash="true" data-performance="true" data-errors="true" data-environment="production" data-before-send="umamiBeforeSend"></script>
-  <link rel="stylesheet" href="/reference.css">
-  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "url": "https://sinisterrob.github.io/methods/gaussian-transfer/", "name": "Gaussian transfer learning in Rust", "description": "How much weight should a new estimate get when its population differs from the historical one? Worked example using bayesian-transfer-kernels.", "author": {"@type": "Person", "name": "Robert Jurgens", "url": "https://sinisterrob.github.io/"}}</script>
-  <script src="/reference.js" defer></script>
+  <script src="/theme.js" defer></script>
+  <link rel="stylesheet" href="/reference.css?v=2">
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "url": "https://sinisterrob.github.io/methods/gaussian-transfer/", "name": "Gaussian transfer learning in Rust", "description": "The historical estimate is 100. The new estimate is 140. How much weight should each get? Worked example using bayesian-transfer-kernels.", "author": {"@type": "Person", "name": "Robert Jurgens", "url": "https://sinisterrob.github.io/"}}</script>
+  <script src="/reference.js?v=2" defer></script>
 </head>
 <body class="reference">
   <a class="skip-link" href="#main">Skip to content</a>
@@ -70,21 +72,30 @@
       <a class="brand" href="/" aria-label="Robert Jurgens, FCAS home"><span class="monogram">RJ</span>
         <span class="brand-text"><span class="brand-name">Robert Jurgens</span><span class="brand-cred">FCAS</span></span>
       </a>
-      <nav aria-label="Main"><a href="/#lab">Labs</a><a href="/kernels/">Kernels</a><button id="theme" hidden>Theme</button></nav>
+      <nav aria-label="Main"><a href="/#lab">Pricing</a><a href="/reserving/#lab">Reserving</a><a href="/kernels/">Kernels</a><button class="theme-toggle" id="theme-toggle" type="button" aria-pressed="false" aria-label="Switch color theme" title="Toggle light / dark theme">
+            <svg class="icon-sun" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
+              <circle cx="12" cy="12" r="4"/>
+              <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"/>
+            </svg>
+            <svg class="icon-moon" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
+              <path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/>
+            </svg>
+          </button></nav>
     </div>
   </header>
   <main id="main" class="wrap" tabindex="-1">
-<div class="crumb"><a href="/kernels/">All kernels</a> / <a href="/kernels/bayesian-transfer/">Bayesian transfer learning</a></div>
-<h1>Gaussian transfer learning</h1><p class="lead">How much weight should a new estimate get when its population differs from the historical one?</p>
+<div class="crumb"><a href="/kernels/">Kernels</a> / <a href="/kernels/bayesian-transfer/">Bayesian transfer learning</a></div>
+<h1>Gaussian transfer learning</h1>
+<div class="question"><p class="lead">The historical estimate is 100. The new estimate is 140. How much weight should each get?</p><a href="#rust">Rust code ↓</a></div>
 <div class="columns"><article>
 <section class="demo" aria-labelledby="demo-heading">
   <div class="demo-head"><h2 id="demo-heading">Weight of evidence</h2><button type="button" id="reset" disabled>Reset</button></div>
-  <p>Historical estimate <strong>100</strong> (SD 5) · New estimate <strong>140</strong></p>
+  <p>The historical standard deviation is fixed at 5.</p>
   <div class="demo-body">
     <div>
-      <label for="shift">Population shift SD <output id="shift-value" for="shift">10</output></label>
+      <label for="shift">SD of the shift <output id="shift-value" for="shift">10</output></label>
       <input id="shift" type="range" min="0" max="50" value="10" disabled>
-      <label for="target">New estimate SD <output id="target-value" for="target">20</output></label>
+      <label for="target">SD of the new estimate <output id="target-value" for="target">20</output></label>
       <input id="target" type="range" min="1" max="50" value="20" disabled>
     </div>
     <div class="estimate" aria-live="polite" aria-atomic="true">
@@ -97,21 +108,24 @@
   </div>
   <p id="status">Default calculation shown. Enable JavaScript and WebAssembly to adjust the estimates.</p>
 </section>
-<script defer src="/transfer.js"></script>
+<script defer src="/transfer.js?v=2"></script>
 
-<h2>Worked example</h2>
-<p>The historical mean is 100 with standard deviation 5. The new estimate is 140 with standard deviation 20. Allow an independent population shift with mean zero and standard deviation 10.</p>
+<h2>Calculation</h2>
+<p>For the starting assumptions, I use standard deviations of 5 for the historical estimate and 20 for the new estimate. I allow for an independent shift between populations with mean zero and standard deviation 10.</p>
 <div class="formula">100 + (140 − 100) × 125 / 525 = 109.52</div>
 <p>The shift adds variance to the historical estimate, giving 5² + 10² = 125. The target variance is 20² = 400. Inverse-variance weighting gives the target 125 / (125 + 400) of the combined estimate.</p>
-<h2>What to watch for</h2><p>The sliders use standard deviations. The Rust constructors take variances. Shared observations between the two estimates would violate the independence assumption.</p>
-<h2 id="rust">Run it in Rust</h2>
-<p>From an empty directory with Rust 1.97 or later, run these commands.</p>
-<pre><code>cargo new --bin gaussian-transfer
+<p class="caution">The sliders use standard deviations. The Rust constructors take variances. Shared observations between the two estimates would violate the independence assumption.</p>
+<h2 id="rust">Reproduce the result</h2>
+<p>Create a project with Rust 1.97 or later.</p>
+<div class="code-head"><span>Terminal</span>
+<button type="button" data-copy="commands" id="copy-commands" aria-live="polite" hidden>Copy</button></div>
+<pre tabindex="0" aria-label="Terminal"><code id="commands">cargo new --bin gaussian-transfer
 cd gaussian-transfer
 cargo add bayesian-transfer-kernels@=0.2.0</code></pre>
-<p>Replace <code>src/main.rs</code> with this example.</p>
-<div class="code-head"><code>src/main.rs</code><button id="copy" hidden>Copy code</button></div>
-<pre class="source" tabindex="0" aria-label="Rust source"><code id="snippet">use bayesian_transfer_kernels::prelude::*;
+<p>Replace <code>src/main.rs</code> with the following.</p>
+<div class="code-head"><span>src/main.rs</span>
+<button type="button" data-copy="snippet" id="copy" aria-live="polite" hidden>Copy</button></div>
+<pre tabindex="0" aria-label="src/main.rs"><code id="snippet">use bayesian_transfer_kernels::prelude::*;
 
 fn main() -&gt; std::result::Result&lt;(), Box&lt;dyn std::error::Error&gt;&gt; {
     let source = Normal::new(100., 25.)?;
@@ -121,14 +135,14 @@ fn main() -&gt; std::result::Result&lt;(), Box&lt;dyn std::error::Error&gt;&gt; 
         fit.prior.mean(), 100. * fit.weights[1]);
     Ok(())
 }</code></pre>
-<p>Run <code>cargo run --locked --quiet</code>. The default inputs give</p>
-<pre><code>Mean 109.52 | Target 23.8%</code></pre>
-<h2>Further reading</h2><p><a href="https://github.com/SinisterRob/bayesian-transfer-kernels/blob/v0.2.0/docs/THEORY.md">Gaussian transfer · Derivation and assumptions ↗</a></p>
+<p>Run <code>cargo run --locked --quiet</code>.</p>
+<pre class="result"><code>Mean 109.52 | Target 23.8%</code></pre>
+<p class="source">Reference · <a href="https://github.com/SinisterRob/bayesian-transfer-kernels/blob/v0.2.0/docs/THEORY.md">Gaussian transfer · Derivation and assumptions ↗</a></p>
 </article><aside>
-  <span class="eyebrow">Rust library</span><h2><a href="/kernels/bayesian-transfer/">bayesian-transfer-kernels</a></h2>
-  <p>Version 0.2.0</p><code>Commensurate::transfer + blend</code>
-  <div class="resources"><a href="https://github.com/SinisterRob/bayesian-transfer-kernels">GitHub ↗</a><a href="https://crates.io/crates/bayesian-transfer-kernels">crates.io ↗</a><a href="https://docs.rs/bayesian-transfer-kernels/0.2.0/">API docs ↗</a><a href="https://github.com/SinisterRob/bayesian-transfer-kernels#performance">Benchmark chart ↗</a></div>
-  <a href="#rust">Jump to code ↓</a>
+  <span class="eyebrow">Rust library · v0.2.0</span>
+  <h2><a href="/kernels/bayesian-transfer/">bayesian-transfer-kernels</a></h2><code>Commensurate::transfer + blend</code>
+  <div class="resources"><a href="https://docs.rs/bayesian-transfer-kernels/0.2.0/">API docs</a><a href="https://github.com/SinisterRob/bayesian-transfer-kernels">GitHub</a><a href="https://crates.io/crates/bayesian-transfer-kernels">crates.io</a><a href="https://github.com/SinisterRob/bayesian-transfer-kernels#performance">Timings</a></div>
+<h2>Related examples</h2><a href="/methods/poisson-waiting-times/">Poisson counts and waiting times</a><a href="/methods/normalized-power-prior/">Normalized power priors</a><a href="/methods/kalman-smoothing/">Kalman filtering and smoothing</a>
 </aside></div>
   </main>
   <footer class="wrap"><a href="/">Robert Jurgens, FCAS</a><a href="/kernels/catalog.json">Method catalog (JSON)</a><a href="https://github.com/SinisterRob/">GitHub ↗</a></footer>

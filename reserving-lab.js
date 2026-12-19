@@ -1,4 +1,4 @@
-import { settings, updateScenario, dataTable } from './labs.js?v=20261216b';
+import { settings, updateScenario, dataTable } from './labs.js?v=20261218b';
 
 const byId = id => document.getElementById(id);
 
@@ -90,13 +90,7 @@ function fmtCompactCurrency(rawValue, unitScale) {
 }
 
 function fmtAxisCurrency(rawValue, unitScale) {
-  const value = rawValue * unitScale;
-  const abs = Math.abs(value);
-  const sign = value < 0 ? '−' : '';
-  if (abs >= 1e9) return `${sign}$${(abs / 1e9).toFixed(1).replace(/\.0$/, '')}B`;
-  if (abs >= 1e6) return `${sign}$${(abs / 1e6).toFixed(1).replace(/\.0$/, '')}M`;
-  if (abs >= 1e3) return `${sign}$${(abs / 1e3).toFixed(0)}k`;
-  return `${sign}$${Math.round(abs)}`;
+  return fmtCompactCurrency(rawValue, unitScale).replace(/\.0([MB])$/, '$1');
 }
 
 function fmtPct(v) {
@@ -319,7 +313,7 @@ function renderPatternChart(svg, plotWidth, { cdfs, tail, ds, basis }) {
 }
 
 const sum = array => array.reduce((a, b) => a + b, 0);
-const amount = value => value.toLocaleString('en-US', { maximumFractionDigits: 2 });
+const amount = new Intl.NumberFormat('en-US', { maximumFractionDigits: 2 }).format;
 const basisFor = ds => ds.paid
   ? { observed: 'Paid', remaining: 'Unpaid', verb: 'paid', title: 'Total unpaid', share: 'Unpaid share' }
   : { observed: 'Reported', remaining: 'IBNR', verb: 'reported', title: 'IBNR', share: 'Unreported share' };
@@ -351,16 +345,14 @@ function showAudit({ ds, n, tail, bfElr, reported, ultArr, resArr, seArr, cdfArr
   byId('premium-note').textContent = `${ds.fullName}. All amounts below in ${units}. ${ds.startYear ? 'US Auto earned premium from the industry example' : 'Illustrative earned premium'}, total ${amount(sum(premium))}. Cape Cod ELR = ${amount(sum(reported))} ${basis.verb} / ${amount(used)} used-up premium = ${fmtPct(ccElr)}. BF assumes ${fmtPct(bfElr)} for all years. Products use unrounded inputs.`;
   const ages = cdfArr.map((_, i) => `${12*(i+1)}m`);
   const tables = byId('res-tables');
-  tables.replaceChildren(
-    dataTable(`Accident years · ${METHOD_NAMES[method]} · ${units}`,
+  dataTable(tables, 0, `Accident years · ${METHOD_NAMES[method]} · ${units}`,
       ['Year', 'Age', basis.observed, 'Premium', 'To ultimate', 'Ultimate', basis.remaining, ...(cl ? ['Mack SE', 'Lower (−1 SE)', 'Upper (+1 SE)'] : [])],
       reported.map((v, i) => [year(i), ages[n-1-i], amount(v), amount(premium[i]), cdfArr[n-1-i].toFixed(5), amount(ultArr[i]), amount(resArr[i]),
-        ...(cl ? [amount(seArr[i]), amount(ultArr[i]-seArr[i]), amount(ultArr[i]+seArr[i])] : [])])),
-    dataTable(`Development pattern · tail ${fmtFactor(tail)}`, ['Age', 'Next factor', 'To ultimate', `% ${basis.verb}`],
-      cdfArr.map((v,i) => [ages[i], i === n-1 ? `${fmtFactor(tail)} tail` : (v / cdfArr[i+1]).toFixed(5), v.toFixed(5), fmtPct(1/v)])),
-    dataTable(`Cumulative ${basis.verb} triangle · ${units}`, ['Year', ...ages],
-      ds.triangle.map((row,i) => [year(i), ...ages.map((_,j) => j < row.length ? amount(row[j]) : '—')]))
-  );
+        ...(cl ? [amount(seArr[i]), amount(ultArr[i]-seArr[i]), amount(ultArr[i]+seArr[i])] : [])]));
+  dataTable(tables, 1, `Development pattern · tail ${fmtFactor(tail)}`, ['Age', 'Next factor', 'To ultimate', `% ${basis.verb}`],
+      cdfArr.map((v,i) => [ages[i], i === n-1 ? `${fmtFactor(tail)} tail` : (v / cdfArr[i+1]).toFixed(5), v.toFixed(5), fmtPct(1/v)]));
+  dataTable(tables, 2, `Cumulative ${basis.verb} triangle · ${units}`, ['Year', ...ages],
+      ds.triangle.map((row,i) => [year(i), ...ages.map((_,j) => j < row.length ? amount(row[j]) : '—')]));
 }
 
 function initReservingLab(exports) {
@@ -420,17 +412,11 @@ function initReservingLab(exports) {
     // Write triangle & premium into WASM static buffers
     const triBuf = new Float64Array(exports.memory.buffer, exports.rk_tri_ptr(), nMax * nMax);
     triBuf.fill(NaN);
-    const reported = [];
-    for (let i = 0; i < n; i++) {
-      const row = ds.triangle[i];
-      for (let j = 0; j < row.length; j++) {
-        triBuf[i * stride + j] = row[j];
-      }
-      reported.push(row[row.length - 1]);
-    }
+    ds.triangle.forEach((row, i) => triBuf.set(row, i * stride));
+    const reported = ds.triangle.map(row => row.at(-1));
     const premBuf = new Float64Array(exports.memory.buffer, exports.rk_prem_ptr(), nMax);
     premBuf.fill(0);
-    for (let i = 0; i < n; i++) premBuf[i] = ds.premium[i];
+    premBuf.set(ds.premium);
 
     // Always run Mack first to obtain volume-weighted LDFs, CDFs, and distribution-free SEs
     const totalSe = exports.rk_mack(n, tail);
@@ -608,7 +594,6 @@ function initReservingLab(exports) {
   viewButtons.forEach(btn => {
     btn.addEventListener('click', () => {
       chartView = btn.dataset.resView;
-      viewButtons.forEach(b => b.setAttribute('aria-pressed', String(b === btn)));
       update();
     });
   });

@@ -31,7 +31,7 @@
       target.value = target.defaultValue;
       update();
     });
-    status.textContent = "Running in your browser with Rust and WebAssembly. Increase the shift to give the new estimate more weight.";
+    status.textContent = "A larger shift SD puts more weight on the new estimate. A larger SD for the new estimate does the opposite.";
   } catch {
     status.textContent = "WebAssembly could not load. The default calculation and Rust example are available below.";
   }

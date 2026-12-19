@@ -9,7 +9,6 @@
   <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1">
   <meta name="referrer" content="strict-origin-when-cross-origin">
   <meta name="format-detection" content="telephone=no">
-  <meta name="theme-color" content="#f7f4ee">
   <link rel="canonical" href="https://sinisterrob.github.io/">
 
   <!-- Open Graph / Social Sharing -->
@@ -36,6 +35,8 @@
   <link rel="icon" href="/favicon.svg" type="image/svg+xml">
   <link rel="preload" href="/excess_layers.wasm?v=20261215" as="fetch" crossorigin>
   <link rel="preload" href="/reserving_kernels.wasm" as="fetch" crossorigin>
+  <!-- Shared head -->
+  <meta name="theme-color" content="#f7f4ee">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=Inter:wght@400;500;600&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;1,6..72,400&display=swap">
@@ -81,10 +82,13 @@
     })();
   </script>
 
-  <link rel="stylesheet" href="/style.css?v=20261218a">
+  <link rel="stylesheet" href="/base.css?v=1">
   <script defer src="https://cloud.umami.is/script.js" data-website-id="243f7a71-e9b3-4152-a72c-cc99fc4e9788" data-domains="sinisterrob.github.io" data-exclude-hash="true" data-performance="true" data-errors="true" data-environment="production" data-before-send="umamiBeforeSend"></script>
-  <script type="module" src="/excess-layers.js?v=20261216b"></script>
-  <script type="module" src="/reserving-lab.js?v=20261216b"></script>
+  <script src="/theme.js" defer></script>
+  <!-- End shared head -->
+  <link rel="stylesheet" href="/style.css?v=20261218b">
+  <script type="module" src="/excess-layers.js?v=20261218b"></script>
+  <script type="module" src="/reserving-lab.js?v=20261218b"></script>
 
   <script type="application/ld+json">
   {
@@ -115,7 +119,7 @@
           "width": 1200,
           "height": 630
         },
-        "dateModified": "2026-12-15"
+        "dateModified": "2026-12-18"
       },
       {
         "@type": "Person",
@@ -260,7 +264,7 @@
       <div class="header-right">
         <nav class="site-nav" id="primary-nav" aria-label="Primary">
           <a href="#lab" data-nav="lab">Lab</a>
-          <a href="#work" data-nav="work">Capabilities</a>
+          <a href="#work" data-nav="work">Consulting</a>
           <a href="#experience" data-nav="experience">Experience</a>
           <a href="#interests" data-nav="interests">Research</a>
           <a href="/kernels/">Kernels</a>
@@ -291,7 +295,7 @@
     <nav class="mobile-nav" id="mobile-nav" hidden aria-label="Mobile">
       <div class="wrap mobile-nav-inner">
         <a href="#lab" data-nav="lab">Lab</a>
-        <a href="#work" data-nav="work">Capabilities</a>
+        <a href="#work" data-nav="work">Consulting</a>
         <a href="#experience" data-nav="experience">Experience</a>
         <a href="#interests" data-nav="interests">Research</a>
         <a href="/kernels/">Kernels</a>
@@ -319,12 +323,19 @@
     </div>
 
     <div class="author-intro">
-      <div class="wrap author-inner">
+      <div class="wrap author-inner" id="pricing-intro">
         <div>
-          <h1>I’m Robert Jurgens, <span>FCAS</span></h1>
-          <p>I build pricing and reserving models and help captive insurance boards understand what’s driving their next renewal.</p>
+          <h1>Robert Jurgens, <span>FCAS</span></h1>
+          <p>I work with group captives on commercial liability pricing, loss reserves and reinsurance.</p>
         </div>
-        <a class="text-link lab-jump" href="#experience" data-nav="experience">My consulting work ↓</a>
+        <a class="text-link lab-jump" href="#experience" data-nav="experience">Consulting experience ↓</a>
+      </div>
+      <div class="wrap author-inner" id="reserving-intro" hidden>
+        <div>
+          <h1>Loss development and <span>reserve variability</span></h1>
+          <p>On the RAA triangle, how much does another point on the tail add to IBNR?</p>
+        </div>
+        <a class="text-link lab-jump" href="/methods/mack-chain-ladder/">Work through the RAA example →</a>
       </div>
     </div>
 
@@ -354,7 +365,7 @@
             <div class="wrap">
               <div class="lab-heading">
                 <h2 id="lab-title" class="lab-title-display">Excess layer pricing</h2>
-                <p class="lab-subtitle" id="lab-subtitle">Synthetic claims average $100,000.</p>
+                <p class="lab-subtitle" id="lab-subtitle">Average ground-up loss is $100,000 per claim.</p>
               </div>
 
               <article class="lab-shell" id="excess-layers">
@@ -583,6 +594,8 @@
               <p class="method-footnote">Synthetic claims average $100,000. Losses exclude claim expenses, treaty adjustments and pricing loads. Figures are rounded.</p>
             </details>
             <div class="lab-meta-links">
+              <a class="text-link" href="/methods/increased-limits-factors/">Increased limits factors →</a>
+              <a class="text-link" href="/kernels/pricing/">Pricing examples →</a>
               <a class="text-link" href="https://github.com/SinisterRob/SinisterRob.github.io/blob/main/src/excess_layers.rs" target="_blank" rel="noopener noreferrer" data-track="rust-source">Rust source ↗</a>
               <a class="text-link" href="https://digital.casact.org/issue/may-june-2026/#increased-limit-factors-a-modified-riebesell-form" target="_blank" rel="noopener noreferrer" data-track="cas-actuarial-review">Modified Riebesell factors ↗</a>
             </div>
@@ -594,7 +607,7 @@
           <div class="lab-slide" id="slide-reserving" hidden role="tabpanel" aria-labelledby="tab-reserving" data-slide-index="1">
             <div class="wrap">
               <div class="lab-heading">
-                <h2 id="reserving-title" class="lab-title-display">Loss reserving</h2>
+                <h2 id="reserving-title" class="lab-title-display">Reserve estimates</h2>
                 <p class="lab-subtitle">Compare chain ladder, Bornhuetter–Ferguson (BF) and Cape Cod.</p>
               </div>
 
@@ -786,6 +799,8 @@
                     <p class="method-footnote">RAA and GenIns use illustrative earned premiums. BF applies one selected expected loss ratio (ELR) to every year. Cape Cod estimates the ELR from observed losses and used-up premium. Published data are historical examples.</p>
                   </details>
                   <div class="lab-meta-links">
+                    <a class="text-link" href="/methods/one-year-cdr/">One-year claim development →</a>
+                    <a class="text-link" href="/kernels/reserving/">Reserving examples →</a>
                     <a class="text-link" href="https://github.com/SinisterRob/reserving-kernels/blob/main/docs/examples/mack-chain-ladder-raa.md">RAA example ↗</a>
                     <a class="text-link" href="https://www.casact.org/sites/default/files/2021-03/5_Friedland.pdf#page=148">US Auto premiums ↗</a>
                     <a class="text-link" href="https://github.com/SinisterRob/reserving-kernels" target="_blank" rel="noopener noreferrer" data-track="reserving-kernels">reserving-kernels ↗</a>
@@ -800,33 +815,33 @@
       </div>
     </section>
 
-    <section class="section" id="work" aria-labelledby="work-title" data-reveal>
+    <section class="section" id="work" aria-labelledby="work-title">
       <div class="wrap">
         <div class="section-heading">
           <div>
-            <h2 id="work-title">Actuarial capabilities</h2>
+            <h2 id="work-title">Captive consulting</h2>
           </div>
         </div>
 
         <div class="editorial-columns three-up">
           <article class="ed-col">
             <h3>What drives a renewal?</h3>
-            <p>I build commercial liability pricing models that let actuaries trace a change in price back to its assumptions. I use Power Query, VBA and compiled Excel add-ins so teams can keep working in familiar spreadsheets.</p>
+            <p>I break out how much of the renewal change comes from loss experience and how much comes from the assumptions. I use Power Query, VBA and compiled add-ins to do that in Excel.</p>
           </article>
           <article class="ed-col">
             <h3>How much loss could still emerge?</h3>
-            <p>I prepare primary and excess reserve studies for captives and self-insured groups. I walk boards through the loss experience, the development assumptions and the effect of a different selection.</p>
+            <p>I estimate primary and excess reserves for captives and self-insured groups. I show the board how the estimate changes with the loss development factors and tail selection.</p>
           </article>
           <article class="ed-col">
             <h3>How much risk should we retain?</h3>
-            <p>I compare retentions and reinsurance layers using severity models and simulation. My capital work has included casualty treaties, return on equity and the S&amp;P and Fitch rating frameworks.</p>
+            <p>I model the cost of changing retentions and excess limits. I’ve also worked on casualty treaties, return on equity and the S&amp;P and Fitch capital models.</p>
           </article>
         </div>
-        <p class="capability-note">Additional development tools include Python, TypeScript, and C#.</p>
+        <p class="capability-note">I also use Rust, Python, TypeScript and C#.</p>
       </div>
     </section>
 
-    <section class="section" id="experience" aria-labelledby="experience-title" data-reveal>
+    <section class="section" id="experience" aria-labelledby="experience-title">
       <div class="wrap">
         <div class="section-heading">
           <div>
@@ -902,37 +917,37 @@
       </div>
     </section>
 
-    <section class="section" id="interests" aria-labelledby="interests-title" data-reveal>
+    <section class="section" id="interests" aria-labelledby="interests-title">
       <div class="wrap">
         <div class="section-heading">
           <div>
-            <h2 id="interests-title">Independent research</h2>
-            <a class="text-link" href="/kernels/">Browse the Rust libraries</a> ·
-            <a class="text-link" href="/methods/gaussian-transfer/">Try Bayesian transfer →</a>
+            <h2 id="interests-title">Research and software</h2>
+            <a class="text-link" href="/kernels/">Rust libraries</a> ·
+            <a class="text-link" href="/methods/gaussian-transfer/">Bayesian transfer demo →</a>
           </div>
           <a class="text-link" href="https://github.com/SinisterRob" target="_blank" rel="noopener noreferrer" data-track="github-interests">GitHub profile ↗</a>
         </div>
 
         <div class="research-pair">
           <article class="interest-card">
-            <h3>Reproducing a reserve</h3>
-            <p>On the RAA triangle, chain ladder gives a $52.1M reserve and Mack’s prediction standard error is $26.9M. The worked example traces both figures back to the same development factors.</p>
+            <h3>Mack chain ladder</h3>
+            <p>I get $52.1 million of IBNR on the RAA triangle. The Mack standard error is $26.9 million, or about 52% of the estimate.</p>
             <a class="text-link" href="/methods/mack-chain-ladder/">Follow the RAA calculation →</a>
           </article>
           <article class="interest-card">
-            <h3>Pricing a finite layer</h3>
-            <p>A heavier tail can lower the expected payment on a capped layer when the mean stays fixed. Try the three Pareto tails with the same Gamma body and compare where the losses fall.</p>
+            <h3>Excess layer pricing</h3>
+            <p>What does a $4 million layer excess of $1 million cost per claim? I use the difference in limited expected values at $5 million and $1 million.</p>
             <a class="text-link" href="/methods/excess-layer/">Calculate the layer cost →</a>
           </article>
         </div>
       </div>
     </section>
 
-    <section class="section" id="about" aria-labelledby="about-title" data-reveal>
+    <section class="section" id="about" aria-labelledby="about-title">
       <div class="wrap">
         <div class="section-heading">
           <div>
-            <h2 id="about-title">Credentials &amp; Background</h2>
+            <h2 id="about-title">Credentials and education</h2>
           </div>
         </div>
 
@@ -967,8 +982,8 @@
     <div class="wrap">
       <div class="footer-inner">
         <div class="footer-copy">
-          <h2>Let’s talk actuarial modeling or captive strategy</h2>
-          <p class="footer-meta">Chicago, Illinois · Tell me about a renewal decision, a modeling question or a mentoring interest. Please leave out confidential information.</p>
+          <h2>Contact</h2>
+          <p class="footer-meta">I’m based in Chicago. Feel free to reach out about actuarial work, the libraries or mentoring. Please leave out confidential information.</p>
         </div>
         <div class="footer-links">
           <a class="button primary" href="mailto:robertdjurgens@gmail.com" data-contact="mailto">robertdjurgens@gmail.com</a>

@@ -71,8 +71,8 @@ def check_html(failures: list[str]) -> set[str]:
     return id_set
 
 
-def check_css(failures: list[str]) -> None:
-    css = (ROOT / "style.css").read_text(encoding="utf-8")
+def check_css(failures: list[str], name: str) -> None:
+    css = (ROOT / name).read_text(encoding="utf-8")
     stripped = re.sub(r"/\*.*?\*/", "", css, flags=re.S)
 
     # 1. Balanced braces and duplicate top-level selectors
@@ -94,7 +94,7 @@ def check_css(failures: list[str]) -> None:
         elif ch == "}":
             depth -= 1
             if depth < 0:
-                failures.append(f"Unmatched '}}' in style.css near line {line}")
+                failures.append(f"Unmatched '}}' in {name} near line {line}")
                 depth = 0
             buf = []
             sel_start = line
@@ -103,11 +103,11 @@ def check_css(failures: list[str]) -> None:
                 sel_start = line
             buf.append(ch)
     if depth != 0:
-        failures.append(f"Unclosed '{{' in style.css (remaining depth={depth})")
+        failures.append(f"Unclosed '{{' in {name} (remaining depth={depth})")
 
     dup_top = {sel: lns for sel, lns in top_selectors.items() if len(lns) > 1}
     if dup_top:
-        failures.append(f"Duplicate top-level CSS selectors in style.css: {dup_top}")
+        failures.append(f"Duplicate top-level CSS selectors in {name}: {dup_top}")
 
     # 2. Duplicate properties within the same declaration block
     dup_props: list[str] = []
@@ -127,7 +127,7 @@ def check_css(failures: list[str]) -> None:
 
 def check_js(id_set: set[str], failures: list[str]) -> None:
     node = shutil.which("node")
-    for js_file in ("labs.js", "excess-layers.js", "reserving-lab.js"):
+    for js_file in ("labs.js", "excess-layers.js", "reserving-lab.js", "theme.js", "reference.js", "transfer.js"):
         path = ROOT / js_file
         if not path.exists():
             failures.append(f"Missing expected JS file: {js_file}")
@@ -353,6 +353,13 @@ def run_browser_checks(failures: list[str]) -> None:
             page.wait_for_selector("#res-tables table", state="attached", timeout=3000)
             if page.locator("#res-tables table").count() != 3:
                 failures.append("Missing triangle, development or accident year table")
+            region = page.locator("#res-tables .audit-table").first.element_handle()
+            page.click('[data-res-method="cl"]')
+            if not region.evaluate("el => el.isConnected && el.querySelectorAll('thead th').length === 10"):
+                failures.append("Changing reserving method lost the table or its Mack columns")
+            page.click('[data-res-method="bf"]')
+            if region.evaluate("el => el.querySelectorAll('thead th').length") != 7:
+                failures.append("BF retained a Mack column")
             context.grant_permissions(["clipboard-read", "clipboard-write"])
             page.click("#share-case")
             page.wait_for_function("document.querySelector('#share-status').textContent.includes('copied')")
@@ -455,9 +462,25 @@ def run_browser_checks(failures: list[str]) -> None:
                 failures.append("Static Gaussian example missing")
             static.close()
 
+            for folder in ("methods", "kernels"):
+                for file in sorted((ROOT / folder).rglob("index.html")):
+                    path = "/" + str(file.parent.relative_to(ROOT)) + "/"
+                    page.goto(base_url + path, wait_until="domcontentloaded")
+                    if page.get_attribute("link[rel=canonical]", "href") != "https://sinisterrob.github.io" + path:
+                        failures.append(f"Incorrect canonical on {path}")
+                    for width in (320, 1280):
+                        page.set_viewport_size({"width": width, "height": 900})
+                        if page.evaluate("document.documentElement.scrollWidth > innerWidth"):
+                            failures.append(f"Overflow at {width}px on {path}")
+
             page.goto(base_url + "/kernels/", wait_until="domcontentloaded")
             page.click(".feature")
             page.wait_for_selector("#shift:enabled", timeout=8000)
+            for button in page.locator("[data-copy]").all():
+                button.press("Enter")
+                page.wait_for_function("id => document.getElementById(id).textContent === 'Copied'", arg=button.get_attribute("id"), timeout=4000)
+                if page.evaluate("navigator.clipboard.readText()") != page.text_content("#" + button.get_attribute("data-copy")):
+                    failures.append("Copied text differs from the displayed example")
             page.locator("#shift").press("End")
             if page.inner_text("#mean") != "134.53" or page.inner_text("#current") != "New 86.3%":
                 failures.append("Wrong Gaussian shift response")
@@ -489,7 +512,8 @@ def main() -> int:
 
     failures: list[str] = []
     id_set = check_html(failures)
-    check_css(failures)
+    for name in ("base.css", "style.css", "reference.css"):
+        check_css(failures, name)
     check_js(id_set, failures)
     check_shell_and_rust(failures)
 

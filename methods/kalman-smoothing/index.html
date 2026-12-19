@@ -12,6 +12,7 @@
   <meta property="og:description" content="How does a later observation change the estimate for a missing reading? Worked example using bayesian-transfer-kernels.">
   <meta property="og:url" content="https://sinisterrob.github.io/methods/kalman-smoothing/">
   <meta property="og:type" content="website">
+  <meta name="theme-color" content="#f7f4ee">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=Inter:wght@400;500;600&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;1,6..72,400&display=swap">
@@ -57,11 +58,12 @@
     })();
   </script>
 
-  <link rel="stylesheet" href="/style.css?v=20261218a">
+  <link rel="stylesheet" href="/base.css?v=1">
   <script defer src="https://cloud.umami.is/script.js" data-website-id="243f7a71-e9b3-4152-a72c-cc99fc4e9788" data-domains="sinisterrob.github.io" data-exclude-hash="true" data-performance="true" data-errors="true" data-environment="production" data-before-send="umamiBeforeSend"></script>
-  <link rel="stylesheet" href="/reference.css">
+  <script src="/theme.js" defer></script>
+  <link rel="stylesheet" href="/reference.css?v=2">
   <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "url": "https://sinisterrob.github.io/methods/kalman-smoothing/", "name": "Kalman filtering and smoothing in Rust", "description": "How does a later observation change the estimate for a missing reading? Worked example using bayesian-transfer-kernels.", "author": {"@type": "Person", "name": "Robert Jurgens", "url": "https://sinisterrob.github.io/"}}</script>
-  <script src="/reference.js" defer></script>
+  <script src="/reference.js?v=2" defer></script>
 </head>
 <body class="reference">
   <a class="skip-link" href="#main">Skip to content</a>
@@ -70,27 +72,39 @@
       <a class="brand" href="/" aria-label="Robert Jurgens, FCAS home"><span class="monogram">RJ</span>
         <span class="brand-text"><span class="brand-name">Robert Jurgens</span><span class="brand-cred">FCAS</span></span>
       </a>
-      <nav aria-label="Main"><a href="/#lab">Labs</a><a href="/kernels/">Kernels</a><button id="theme" hidden>Theme</button></nav>
+      <nav aria-label="Main"><a href="/#lab">Pricing</a><a href="/reserving/#lab">Reserving</a><a href="/kernels/">Kernels</a><button class="theme-toggle" id="theme-toggle" type="button" aria-pressed="false" aria-label="Switch color theme" title="Toggle light / dark theme">
+            <svg class="icon-sun" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
+              <circle cx="12" cy="12" r="4"/>
+              <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"/>
+            </svg>
+            <svg class="icon-moon" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
+              <path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/>
+            </svg>
+          </button></nav>
     </div>
   </header>
   <main id="main" class="wrap" tabindex="-1">
-<div class="crumb"><a href="/kernels/">All kernels</a> / <a href="/kernels/bayesian-transfer/">Bayesian transfer learning</a></div>
-<h1>Kalman filtering and smoothing</h1><p class="lead">How does a later observation change the estimate for a missing reading?</p>
+<div class="crumb"><a href="/kernels/">Kernels</a> / <a href="/kernels/bayesian-transfer/">Bayesian transfer learning</a></div>
+<h1>Kalman filtering and smoothing</h1>
+<div class="question"><p class="lead">How does a later observation change the estimate for a missing reading?</p><a href="#rust">Rust code ↓</a></div>
 <div class="columns"><article>
 
-<h2>Worked example</h2>
+<h2>Calculation</h2>
 <p>Take a local level with starting mean zero and variance one. Both the process and measurement variances are one. The readings are 3, missing, and 1.</p>
 <div class="formula">Smoothed gap = 2 + (5 / 11) × (1 − 2)</div>
 <p>The first forecast variance is two, so observing 3 moves the level to 2. The missing step adds process variance without moving the mean. The backward smoother then uses the final reading to revise the gap estimate to 17 / 11.</p>
-<h2>What to watch for</h2><p>Only the filtered estimate was available at the gap. Using the smoothed value in a live forecasting backtest would introduce future information.</p>
-<h2 id="rust">Run it in Rust</h2>
-<p>From an empty directory with Rust 1.97 or later, run these commands.</p>
-<pre><code>cargo new --bin kalman-smoothing
+<p class="caution">At the time of the missing observation, the estimate was 2. It drops to 1.5455 once the last reading comes in. I’d use 2 to backtest a forecast made at the time.</p>
+<h2 id="rust">Reproduce the result</h2>
+<p>Create a project with Rust 1.97 or later.</p>
+<div class="code-head"><span>Terminal</span>
+<button type="button" data-copy="commands" id="copy-commands" aria-live="polite" hidden>Copy</button></div>
+<pre tabindex="0" aria-label="Terminal"><code id="commands">cargo new --bin kalman-smoothing
 cd kalman-smoothing
 cargo add bayesian-transfer-kernels@=0.2.0</code></pre>
-<p>Replace <code>src/main.rs</code> with this example.</p>
-<div class="code-head"><code>src/main.rs</code><button id="copy" hidden>Copy code</button></div>
-<pre class="source" tabindex="0" aria-label="Rust source"><code id="snippet">use bayesian_transfer_kernels::prelude::*;
+<p>Replace <code>src/main.rs</code> with the following.</p>
+<div class="code-head"><span>src/main.rs</span>
+<button type="button" data-copy="snippet" id="copy" aria-live="polite" hidden>Copy</button></div>
+<pre tabindex="0" aria-label="src/main.rs"><code id="snippet">use bayesian_transfer_kernels::prelude::*;
 
 fn main() -&gt; std::result::Result&lt;(), Box&lt;dyn std::error::Error&gt;&gt; {
     use bayesian_transfer_kernels::dynamics::DynamicLinearModel;
@@ -106,14 +120,14 @@ fn main() -&gt; std::result::Result&lt;(), Box&lt;dyn std::error::Error&gt;&gt; 
         trace.smooth()?.states[2].mean()[0]);
     Ok(())
 }</code></pre>
-<p>Run <code>cargo run --locked --quiet</code>. The default inputs give</p>
-<pre><code>Filtered 2.0000 | Smoothed 1.5455</code></pre>
-<h2>Further reading</h2><p><a href="https://github.com/SinisterRob/bayesian-transfer-kernels/blob/v0.2.0/docs/DYNAMICS.md">Dynamic models · Filtering and smoothing ↗</a></p>
+<p>Run <code>cargo run --locked --quiet</code>.</p>
+<pre class="result"><code>Filtered 2.0000 | Smoothed 1.5455</code></pre>
+<p class="source">Reference · <a href="https://github.com/SinisterRob/bayesian-transfer-kernels/blob/v0.2.0/docs/DYNAMICS.md">Dynamic models · Filtering and smoothing ↗</a></p>
 </article><aside>
-  <span class="eyebrow">Rust library</span><h2><a href="/kernels/bayesian-transfer/">bayesian-transfer-kernels</a></h2>
-  <p>Version 0.2.0</p><code>DynamicLinearModel::filter</code>
-  <div class="resources"><a href="https://github.com/SinisterRob/bayesian-transfer-kernels">GitHub ↗</a><a href="https://crates.io/crates/bayesian-transfer-kernels">crates.io ↗</a><a href="https://docs.rs/bayesian-transfer-kernels/0.2.0/">API docs ↗</a><a href="/methods/gaussian-transfer/">Interactive demo →</a><a href="https://github.com/SinisterRob/bayesian-transfer-kernels#performance">Benchmark chart ↗</a></div>
-  <a href="#rust">Jump to code ↓</a>
+  <span class="eyebrow">Rust library · v0.2.0</span>
+  <h2><a href="/kernels/bayesian-transfer/">bayesian-transfer-kernels</a></h2><code>DynamicLinearModel::filter</code>
+  <div class="resources"><a href="https://docs.rs/bayesian-transfer-kernels/0.2.0/">API docs</a><a href="https://github.com/SinisterRob/bayesian-transfer-kernels">GitHub</a><a href="https://crates.io/crates/bayesian-transfer-kernels">crates.io</a><a href="/methods/gaussian-transfer/">Gaussian demo</a><a href="https://github.com/SinisterRob/bayesian-transfer-kernels#performance">Timings</a></div>
+<h2>Related examples</h2><a href="/methods/gaussian-transfer/">Gaussian transfer learning</a><a href="/methods/poisson-waiting-times/">Poisson counts and waiting times</a><a href="/methods/normalized-power-prior/">Normalized power priors</a>
 </aside></div>
   </main>
   <footer class="wrap"><a href="/">Robert Jurgens, FCAS</a><a href="/kernels/catalog.json">Method catalog (JSON)</a><a href="https://github.com/SinisterRob/">GitHub ↗</a></footer>
